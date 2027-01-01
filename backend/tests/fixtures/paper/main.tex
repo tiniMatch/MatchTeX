@@ -1,4 +1,7 @@
-\documentclass[UTF8,12pt,a4paper,fontset=fandol]{ctexart}
+\IfFileExists{ctex-fontset-yinshui.def}%
+  {\PassOptionsToClass{fontset=yinshui}{ctexart}}%
+  {\PassOptionsToClass{fontset=fandol}{ctexart}}
+\documentclass[UTF8,12pt,a4paper]{ctexart}
 \usepackage[margin=25mm]{geometry}
 \usepackage{amsmath,booktabs,longtable,graphicx}
 \usepackage[hidelinks]{hyperref}
