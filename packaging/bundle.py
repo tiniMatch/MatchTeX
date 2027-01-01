@@ -83,7 +83,7 @@ def bundle(tex, server, out, universal):
     notices(resources / 'THIRD-PARTY.txt')
     (stage / '使用说明.txt').write_text(
         '微光排印 MatchTeX  ·  本地完整版\n\n'
-        + ('完整解压后双击 MatchTeX.exe，写作时保持启动窗口打开，退出请按 Ctrl+C。\n'
+        + ('请完整解压到简短的英文路径（如 C:\\MatchTeX），中文安装路径可能导致编译失败。双击 MatchTeX.exe，写作时保持启动窗口打开，退出请按 Ctrl+C。\n'
            '论文目录为 %LOCALAPPDATA%\\MatchTeX。\n' if windows else
            '解压后双击 MatchTeX.app。也可以将应用拖入“应用程序”。在程序坞中退出可关闭服务。\n'
            '论文目录为 ~/Library/Application Support/MatchTeX。\n')
