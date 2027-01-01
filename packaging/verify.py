@@ -78,7 +78,7 @@ def compile_paper(path):
             break
         time.sleep(.25)
     if job['status'] != 'success' or job['error_count']:
-        raise RuntimeError(str(job['parsed_logs'][:3]) + job['raw_log'][-2100:])
+        raise RuntimeError(str(job['parsed_logs'][:3]) + job['raw_log'][-5000:])
     pdf = request('/api' + path + '/pdf')
     assert pdf.startswith(b'%PDF-') and len(pdf) > 2500
     print('PDF', job['id'], len(pdf), 'bytes, warnings:', job['warning_count'], flush=True)
@@ -86,12 +86,14 @@ def compile_paper(path):
 
 
 def verify(archive, tmp):
-    extracted = tmp / '微光 test'
+    extracted = tmp / ('Portable' if win else '微光 test')
     extracted.mkdir()
     home = tmp / 'profile'
     home.mkdir()
     root = extracted / 'MatchTeX'
     if win:
+        fonts = Path(os.environ['SystemRoot']) / 'Fonts'
+        print('Windows CJK fonts:', [f for f in ('simsun.ttc', 'simkai.ttf', 'simhei.ttf', 'simfang.ttf') if (fonts / f).exists()])
         with zipfile.ZipFile(archive) as z:
             z.extractall(extracted)
         program = root / 'MatchTeX.exe'
