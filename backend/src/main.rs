@@ -33,6 +33,26 @@ use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
 
+// TeX Live's runscript.dll uses the Windows ANSI code page. In particular,
+// a Chinese folder name becomes "??" on an English system. Prefer the OS
+// short name for existing directories, without moving any files.
+#[cfg(windows)]
+fn tex_directory(dir: PathBuf) -> PathBuf {
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    use windows_sys::Win32::Storage::FileSystem::GetShortPathNameW;
+    if dir.as_os_str().as_encoded_bytes().is_ascii() {
+        return dir;
+    }
+    let path: Vec<u16> = dir.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut short = vec![0u16; 32768];
+    // SAFETY: path is NUL-terminated and short has the declared capacity.
+    let len = unsafe { GetShortPathNameW(path.as_ptr(), short.as_mut_ptr(), short.len() as u32) } as usize;
+    if len == 0 || len >= short.len() {
+        return dir;
+    }
+    PathBuf::from(std::ffi::OsString::from_wide(&short[..len]))
+}
+
 // Only release bundles carry Resources/MatchTeX.toml. Do not depend on the
 // caller's working directory, a system TeX install, or a writable app bundle.
 fn packaged_config() -> anyhow::Result<Option<AppConfig>> {
@@ -60,6 +80,8 @@ fn packaged_config() -> anyhow::Result<Option<AppConfig>> {
     };
     let data = PathBuf::from(std::env::var_os(home).context("找不到个人数据目录")?).join(suffix);
     ensure!(data.is_absolute(), "个人数据目录必须为绝对路径");
+    #[cfg(windows)]
+    let root = tex_directory(root);
     let bin = root.join("tex/bin").join(arch);
     cfg.server.data_dir = data.to_string_lossy().into_owned();
     cfg.server.static_dir = root.join("web").to_string_lossy().into_owned();
