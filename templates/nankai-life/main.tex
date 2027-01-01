@@ -1,5 +1,8 @@
 % !TEX program = xelatex
-\documentclass[UTF8,a4paper,zihao=-4,scheme=chinese,fontset=fandol]{ctexart}
+\IfFileExists{ctex-fontset-yinshui.def}%
+  {\PassOptionsToClass{fontset=yinshui}{ctexart}}%
+  {\PassOptionsToClass{fontset=fandol}{ctexart}}
+\documentclass[UTF8,a4paper,zihao=-4,scheme=chinese]{ctexart}
 \ifdefined\xeCJKsetup
   \xeCJKsetup{CJKmath=true}
 \fi
