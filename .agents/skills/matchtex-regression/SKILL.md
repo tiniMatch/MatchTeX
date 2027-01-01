@@ -18,6 +18,8 @@ export MATCHTEX_TEST_URL=http://127.0.0.1:8090 CHROME_CHANNEL=chrome
 node --test --test-concurrency=1 tests/journey.cjs tests/keyboard.cjs tests/reliability.cjs tests/agent.cjs
 ```
 
+Docker 版另跑 `(cd backend && cargo test --locked --features server)`。在本机独立的 Compose 测试实例新建三个临时账号，用环境变量 `MATCHTEX_TEST_OWNER`、`MATCHTEX_TEST_EDITOR`、`MATCHTEX_TEST_READER` 分别提供完整登录码。在 frontend 运行 `MATCHTEX_TEST_URL=http://127.0.0.1:8091 CHROME_CHANNEL=chrome node --test tests/server.cjs`，确认执行未跳过。检查容器重建后论文、权限和 PDF 仍在，重置账号后旧码失效。
+
 ## 浏览器与成稿
 
 - 在空首页新建并连续输入标题、署名、摘要和正文。检查中英文输入法、候选期间 Esc 与 Enter、选区、撤销、刷新和源码切换。1366 像素宽时在展开大纲和 PDF 的情况下点按工具，窄屏检查遮挡和误触。

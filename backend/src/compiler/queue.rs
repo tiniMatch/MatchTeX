@@ -15,7 +15,6 @@ use std::process::Stdio;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::process::Command;
 use tokio::sync::{watch, Mutex, Semaphore};
 
 struct ActiveJobHandle {
@@ -411,7 +410,7 @@ impl CompileQueue {
         args.push(format!("-outdir={build_dir_slash}"));
         args.push(main_slash.clone());
 
-        let mut cmd = Command::new(&latexmk_exe);
+        let mut cmd = super::tool(&self.cfg, &latexmk_exe, &[&compile_src_dir], Some(&build_dir));
         cmd.current_dir(&compile_src_dir)
             .args(&args)
             .env("TEXMFCNF", &texmfcnf_env)

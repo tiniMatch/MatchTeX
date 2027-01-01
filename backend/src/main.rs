@@ -10,6 +10,8 @@ mod paper_name;
 mod references;
 mod recovery;
 mod routes;
+#[cfg(feature = "server")]
+mod server;
 mod snapshots;
 mod state;
 mod store;
@@ -108,6 +110,14 @@ async fn main() -> anyhow::Result<()> {
         Some(config) => config,
         None => AppConfig::load()?,
     });
+    #[cfg(feature = "server")]
+    anyhow::ensure!(cfg.server.hosted() && !desktop, "服务器构建需要独立的服务器配置");
+    #[cfg(feature = "server")]
+    if std::env::args().nth(1).as_deref() == Some("account") {
+        return server::account(&cfg);
+    }
+    #[cfg(feature = "server")]
+    compiler::verify_isolation(&cfg).await?;
     let addr: SocketAddr = format!("{}:{}", cfg.server.host, cfg.server.port).parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     cfg.ensure_dirs()?;
@@ -135,8 +145,11 @@ async fn main() -> anyhow::Result<()> {
     let static_dir = PathBuf::from(&cfg.server.static_dir);
     let max_body = ((cfg.compiler.max_upload_mb + 2) * 1024 * 1024) as usize;
 
+    let api = routes::api_router();
+    #[cfg(feature = "server")]
+    let api = if cfg.server.hosted() { api.merge(server::router()) } else { api };
     let protected = Router::new()
-        .nest("/api", routes::api_router())
+        .nest("/api", api)
         .merge(routes::ws_router())
         .layer(middleware::from_fn_with_state(
             state.clone(),
@@ -205,7 +218,7 @@ async fn html_is_not_cached_and_missing_assets_never_receive_html() {
 // Restrict the local HTTP and WebSocket API to this app, including read requests.
 fn local_request(headers: &HeaderMap, base_url: &str) -> bool {
     let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
-    if host != base_url.strip_prefix("http://") {
+    if host != base_url.split_once("://").map(|(_, host)| host) {
         return false;
     }
     if let Some(site) = headers.get("sec-fetch-site") {
@@ -222,7 +235,7 @@ fn local_request(headers: &HeaderMap, base_url: &str) -> bool {
         return true;
     };
     origin.as_deref() == Some(base_url)
-        || (cfg!(debug_assertions) && origin.as_deref() == Some("http://127.0.0.1:5175"))
+        || (cfg!(debug_assertions) && base_url.starts_with("http://127.0.0.1:") && origin.as_deref() == Some("http://127.0.0.1:5175"))
 }
 
 async fn enforce_same_origin(
@@ -234,10 +247,14 @@ async fn enforce_same_origin(
         return (StatusCode::FORBIDDEN, Json(json!({
             "success": false,
             "code": "ORIGIN_FORBIDDEN",
-            "msg": "请从本机工作台访问",
+            "msg": "请从微光工作台访问",
         }))).into_response();
     }
-    next.run(req).await
+    let mut res = next.run(req).await;
+    if state.cfg.server.hosted() {
+        res.headers_mut().insert(header::CACHE_CONTROL, header::HeaderValue::from_static("no-store"));
+    }
+    res
 }
 
 fn extract_origin_from_url(url: &str) -> Option<String> {

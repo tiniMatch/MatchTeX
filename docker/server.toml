@@ -1,0 +1,9 @@
+[server]
+host = "0.0.0.0"
+port = 8090
+data_dir = "/data"
+static_dir = "/opt/matchtex/web"
+templates_dir = "/opt/matchtex/templates"
+
+[compiler]
+restricted_texmf_dir = "/opt/matchtex/config"

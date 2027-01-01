@@ -34,7 +34,9 @@ async function readChapter<T>(url:string) {
   }
 }
 
-async function request<T>(
+export const hosted = import.meta.env.MODE === 'server'
+
+export async function request<T>(
   url: string,
   options: RequestInit = {},
 ): Promise<T> {
@@ -51,6 +53,9 @@ async function request<T>(
 
   const json = await res.json().catch(() => null)
   if (!res.ok || !json?.success) {
+    if (hosted && res.status === 401 && url !== '/api/session') {
+      window.dispatchEvent(new Event('matchtex-login'))
+    }
     throw new ApiError(
       json?.msg || `请求失败（HTTP ${res.status}）`,
       res.status,

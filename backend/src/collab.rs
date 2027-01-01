@@ -467,8 +467,19 @@ impl CollabHub {
         user_id: u32,
         display_name: String,
         can_edit: bool,
+        #[cfg(feature = "server")] headers: axum::http::HeaderMap,
     ) {
         let initial = self.lock_project(&project_id).await;
+        #[cfg(feature = "server")]
+        let mut permissions = self.store.sessions.changed.subscribe();
+        #[cfg(feature = "server")]
+        let valid = || async {
+            let role = self.store.get_member_role(&project_id, user_id).await.ok().flatten();
+            role.is_some_and(|r| r.can_edit() == can_edit)
+                && self.store.sessions.user(&self.cfg, &headers).is_some_and(|u| u.id == user_id)
+        };
+        #[cfg(feature = "server")]
+        if !valid().await { return; }
         let room = match self.get_or_load_room(&project_id, &file_path).await {
             Ok(room)
                 if revision.as_deref().and_then(|r| Uuid::parse_str(r).ok())
@@ -562,13 +573,31 @@ impl CollabHub {
             let _ = out_tx.send(encode_awareness_message(&payload)).await;
         }
 
+        // Membership changes and logout must also reach an idle reader.
+        #[cfg(feature = "server")]
+        let revoked = async {
+            loop {
+                tokio::select! {
+                    _ = permissions.changed() => (),
+                    _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => (),
+                }
+                if !valid().await { break; }
+            }
+        };
+        #[cfg(not(feature = "server"))]
+        let revoked = std::future::pending::<()>();
+        tokio::pin!(revoked);
         loop {
             tokio::select! {
+                biased;
+                _ = &mut revoked => break,
                 _ = shutdown_rx_read.changed() => break,
                 next_frame = ws_stream.next() => {
                     match next_frame {
                         Some(Ok(Message::Binary(data))) => {
                             let _guard = self.lock_project(&project_id).await;
+                            #[cfg(feature = "server")]
+                            if !valid().await { break; }
                             if room.evicted.load(Ordering::SeqCst) {
                                 break;
                             }

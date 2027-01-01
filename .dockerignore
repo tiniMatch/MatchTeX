@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!backend/Cargo.toml
+!backend/Cargo.lock
+!backend/src/**
+!backend/config/texmf.cnf
+!frontend/package.json
+!frontend/pnpm-lock.yaml
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/public/**
+!frontend/src/**
+!templates/**
+!docker/**

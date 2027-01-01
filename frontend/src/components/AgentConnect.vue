@@ -72,7 +72,7 @@
               </div>
               <input v-else ref="manualInput" v-model="code" class="field-input mono" autocomplete="off"
                 placeholder="输入连接码" aria-label="连接码" autocapitalize="characters" spellcheck="false" maxlength="12" />
-              <p class="scope">{{ projectId ? '仅' + (canEdit ? '读写' : '读取') + '当前论文「' + title + '」' : '可新建、导入和读写本地论文库中的所有论文' }}</p>
+              <p class="scope">{{ projectId ? '仅' + (canEdit ? '读写' : '读取') + '当前论文「' + title + '」' : hosted ? '可新建、导入和读写我创建的所有论文' : '可新建、导入和读写本地论文库中的所有论文' }}</p>
               <div class="row">
                 <label class="duration">授权
                   <BaseSelect size="sm" v-model="shortLived" aria-label="授权有效期" :options="[{value:true,label:'24 小时'},{value:false,label:'90 天'}]" />
@@ -107,7 +107,7 @@
 import BaseSelect from './BaseSelect.vue'
 import { computed, ref, watch } from 'vue'
 import { Check, ChevronRight, Copy, FileText, FolderOpen, X } from 'lucide-vue-next'
-import { api, ApiError, type AgentConnection } from '../api'
+import { api, hosted, ApiError, type AgentConnection } from '../api'
 import ActionDialog from './ActionDialog.vue'
 
 const props = defineProps<{

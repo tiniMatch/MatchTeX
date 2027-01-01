@@ -507,6 +507,9 @@ async fn update_project(
     Json(req): Json<UpdateProjectReq>,
 ) -> AppResult<impl IntoResponse> {
     let access = resolve_access(&state, &headers, &id, true, false).await?;
+    if req.is_archived.is_some() && !access.role.is_owner() {
+        return Err(AppError::Forbidden("仅创建者可以归档论文".into()));
+    }
     let compiler = req.compiler.map(|c| match c.as_str() {
         "pdflatex" => "pdflatex".to_string(),
         "lualatex" => "lualatex".to_string(),
@@ -1679,6 +1682,8 @@ async fn ws_collab_handler(
             user_id,
             display_name,
             can_edit,
+            #[cfg(feature = "server")]
+            headers,
         )
     }))
 }

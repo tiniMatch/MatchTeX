@@ -4,7 +4,6 @@ use crate::models::{SyncTexPdfTarget, SyncTexSourceTarget, WordCountResult};
 use regex::Regex;
 use std::path::Path;
 use std::process::Stdio;
-use tokio::process::Command;
 
 fn clean_abs_path(p: &Path) -> String {
     let abs = p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
@@ -39,7 +38,7 @@ pub async fn forward_search(
 
         let out = tokio::time::timeout(
             std::time::Duration::from_secs(15),
-            Command::new(&synctex_exe)
+            super::tool(cfg, &synctex_exe, &[&root_abs, pdf_path.parent().unwrap()], None)
                 .args(["view", "-i", &input_arg, "-o", &output_arg])
                 .current_dir(&root_abs)
                 .stdout(Stdio::piped())
@@ -93,7 +92,7 @@ pub async fn inverse_search(
 
     let out = tokio::time::timeout(
         std::time::Duration::from_secs(15),
-        Command::new(&synctex_exe)
+        super::tool(cfg, &synctex_exe, &[&cwd, pdf_path.parent().unwrap()], None)
             .args(["edit", "-o", &output_arg])
             .current_dir(&cwd)
             .stdout(Stdio::piped())
@@ -229,7 +228,7 @@ pub async fn count_project_words(
     if !safe_main.starts_with('-') {
         if let Ok(Ok(out)) = tokio::time::timeout(
             std::time::Duration::from_secs(15),
-            Command::new(&texcount_exe)
+            super::tool(cfg, &texcount_exe, &[workspace_dir], None)
                 .args(["-inc", "-utf8", "-chinese", "-alpha=+Latin", "-total", "-brief", "-stat", &safe_main])
                 .current_dir(workspace_dir)
                 .stdout(Stdio::piped())

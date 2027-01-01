@@ -88,6 +88,10 @@ fn default_restricted_texmf_dir() -> String {
 }
 
 impl ServerConfig {
+    pub fn hosted(&self) -> bool {
+        cfg!(feature = "server") && self.host == "0.0.0.0"
+    }
+
     fn validate_local(&self) -> Result<()> {
         anyhow::ensure!(
             self.host == "127.0.0.1"
@@ -108,7 +112,13 @@ impl AppConfig {
             .with_context(|| format!("读取配置文件失败: {}", cfg_path.display()))?;
         let mut cfg: AppConfig = toml::from_str(&raw)
             .with_context(|| format!("解析 TOML 配置文件失败: {}", cfg_path.display()))?;
-        cfg.server.validate_local()?;
+        #[cfg(feature = "server")]
+        if cfg.server.hosted() {
+            cfg.server.base_url = crate::server::origin(&std::env::var("MATCHTEX_ORIGIN")?)?;
+        }
+        if !cfg.server.hosted() {
+            cfg.server.validate_local()?;
+        }
         if cfg.compiler.max_concurrency == 0 {
             cfg.compiler.max_concurrency = 1;
         }

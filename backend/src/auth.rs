@@ -42,13 +42,25 @@ pub async fn authenticate_optional(
             let Some(link) = store.agent_by_hash(&token_hash).await? else {
                 return Ok(None);
             };
-            return store.token_identity(link.user_id, link.project_id).await;
+            let identity = store.token_identity(link.user_id, link.project_id).await?;
+            #[cfg(feature = "server")]
+            if _cfg.server.hosted() {
+                let Some(user) = &identity else { return Ok(None) };
+                if !crate::server::current(_cfg, &user.display_name, link.account_version.as_deref()) {
+                    return Ok(None);
+                }
+            }
+            return Ok(identity);
         }
         return Ok(None);
     }
 
     if headers.contains_key(axum::http::header::AUTHORIZATION) {
         return Ok(None);
+    }
+    #[cfg(feature = "server")]
+    if _cfg.server.hosted() {
+        return Ok(store.sessions.user(_cfg, headers));
     }
     #[cfg(test)]
     if _cfg.test_anonymous {

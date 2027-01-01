@@ -1,5 +1,6 @@
 <template>
-  <div class="route-stage">
+  <ServerLogin v-if="hosted && login" />
+  <div v-else-if="ready" class="route-stage">
     <router-view v-slot="{ Component, route }">
       <Transition :name="transitionName">
         <component :is="Component" :key="route.path" class="route-view" />
@@ -11,10 +12,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ToastHost from './components/ToastHost.vue'
 import TooltipHost from './components/TooltipHost.vue'
+import { api, hosted } from './api'
+
+const ServerLogin = hosted ? defineAsyncComponent(() => import('./components/ServerLogin.vue')) : null
+const ready = ref(!hosted)
+const login = ref(false)
+if (hosted) {
+  window.addEventListener('matchtex-login', () => { login.value = true })
+  api.getMe().catch(() => { login.value = true }).finally(() => { ready.value = true })
+}
 
 const router = useRouter()
 const transitionName = ref<'page-push' | 'page-pop' | 'page-fade'>('page-fade')

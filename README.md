@@ -7,6 +7,10 @@
   <strong><a href="https://github.com/tiniMatch/MatchTeX/releases/download/v0.1.0/MatchTeX-Windows-x64.zip">下载 Windows 版</a></strong> · <strong><a href="https://github.com/tiniMatch/MatchTeX/releases/download/v0.1.0/MatchTeX-macOS-Universal.zip">下载 Mac 版</a></strong> · <a href="https://github.com/tiniMatch/MatchTeX/releases/tag/v0.1.0">v0.1.0</a>
 </p>
 
+<p align="center">
+  <strong>多人在线协作</strong> · <a href="#docker-自部署">用 Docker 自建站点</a>，邀请同学实时合写，也可以给导师只读权限。
+</p>
+
 ## 有了 Word，为什么用微光？
 
 像用 Word 一样写正文，LaTeX 按模板排版。增删章节或图表，目录、编号和交叉引用都会自动更新。
@@ -26,7 +30,7 @@
 
 浏览器会自动打开[微光](http://127.0.0.1:8090)。点「新建论文」，选模板、填名称就能写。
 
-本地版无需注册或另装 LaTeX，暂不支持多人在线合写。
+桌面版供个人使用，无需注册或另装 LaTeX。
 
 <details>
 <summary>打开时遇到系统提示？</summary>
@@ -83,20 +87,66 @@ Windows 请保留 `MatchTeX.exe` 旁的 `Resources` 文件夹。中文安装路�
 <details>
 <summary>论文存在哪儿？怎么备份全部论文？</summary>
 
-关闭浏览器后微光仍在运行。请先退出微光（Windows 在启动窗口按 Ctrl+C，Mac 在程序坞退出），再复制整个论文目录，包括 `metadata.json`。
+桌面版关闭浏览器后仍在运行。请先退出微光（Windows 在启动窗口按 Ctrl+C，Mac 在程序坞退出），再复制整个论文目录，包括 `metadata.json`。
 
 - Windows　`%LOCALAPPDATA%\MatchTeX`
 - Mac　`~/Library/Application Support/MatchTeX`
-- 从源码运行　默认在项目根目录的 `data/`
+- 从源码运行本地版　默认在项目根目录的 `data/`
 
 </details>
 
 <details>
 <summary>我的论文会发给谁？</summary>
 
-论文保存在本机。微光监听 `127.0.0.1`，本机程序无需登录就能访问论文。请在可信电脑上打开可信的工程和模板，不要把端口转发到公网。
+自建站点的论文和资料保存在部署者的服务器，管理员能读取文件。
+
+桌面版的论文保存在本机。微光监听 `127.0.0.1`，本机程序无需登录就能访问论文。请在可信电脑上打开可信的工程和模板，不要把端口转发到公网。
 
 连接 AI 后，助手可能把论文内容发送到它使用的模型服务。请先确认数据处理方式，只把连接邀请发给你信任的助手。不要把真实论文、邀请、凭据或运行配置提交到公开仓库。
+
+</details>
+
+## Docker 自部署
+
+适合课题组、竞赛队等互相信任的小团队。部署一次，大家用浏览器实时合写。各自的论文默认私有，创建者可以按篇添加可编辑或只读成员。只发链接不会开放权限。
+
+准备支持 Landlock 文件和网络限制的 Linux 主机（建议内核 6.7 或更新）、Docker 和 Compose v2。在仓库根目录执行以下命令。
+
+```sh
+docker compose up -d --build
+docker compose exec matchtex matchtex account add alice
+docker compose exec matchtex matchtex account add bob
+```
+
+首次构建会下载 TeX 和中文字体。把输出的个人登录码分别私发给本人。在[本机站点](http://127.0.0.1:8091)登录，打开论文，点「协作者」添加对方的用户名。对方在「我的论文」中即可打开。
+
+<details>
+<summary>让同学从外网访问</summary>
+
+用独立域名指向服务器，在仓库根目录的 `.env` 写入实际站点地址，再执行 `docker compose up -d`。
+
+```dotenv
+MATCHTEX_ORIGIN=https://papers.example.org
+```
+
+用宿主机上的反向代理提供 HTTPS，保留原始 Host 并转发 WebSocket。例如在 Caddyfile 中加入以下站点并替换域名。
+
+```caddyfile
+papers.example.org {
+    reverse_proxy 127.0.0.1:8091
+}
+```
+
+只对外开放代理。若 8091 已被占用，在 `.env` 设置 `MATCHTEX_PORT`，同步修改代理端口。AI 邀请和审阅链接使用同一站点地址。
+
+</details>
+
+<details>
+<summary>账号、备份与运行边界</summary>
+
+- 用户名可用 1–32 位小写字母、数字、短横线或下划线。登录码相当于密码，用 `docker compose exec matchtex matchtex account reset alice` 换新码，换成 `disable alice` 可停用。重置会使旧登录码、现有会话和 AI 授权失效。
+- 单实例运行。论文、账号及历史版本保存在 Docker 的 `papers` 数据卷中，独立于桌面版。重启后重新登录。停服后备份整个卷，妥善保管备份，切勿执行 `docker compose down -v`。
+- 容器以普通用户运行，启动时检查编译隔离。请只给可信成员开账号，导入可信工程。学校指定的商业字体和额外宏包需自行安装到镜像。
 
 </details>
 

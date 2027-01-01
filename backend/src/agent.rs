@@ -470,6 +470,9 @@ async fn approve(
         name: pending.client.unwrap_or_default(),
         project_id: req.project_id,
         token_hash: pending.hash,
+        #[cfg(feature = "server")]
+        account_version: crate::server::session_version(&state, &headers)?,
+
         created_at: now.naive_utc(),
         expires_at: (now + Duration::days(if req.short_lived { 1 } else { 90 })).naive_utc(),
     };
@@ -486,7 +489,13 @@ fn public(link: &AgentConnection) -> serde_json::Value {
 async fn list(State(state): State<AppState>, headers: HeaderMap) -> AppResult<impl IntoResponse> {
     let user = require_browser_auth(&headers, &state).await?;
     let devices = state.store.agent_connections(user.id).await?;
-    Ok(ok_json(devices.iter().map(public).collect::<Vec<_>>()))
+    let devices = devices.iter();
+    #[cfg(feature = "server")]
+    let devices = {
+        let version = crate::server::session_version(&state, &headers)?;
+        devices.filter(move |d| d.account_version == version)
+    };
+    Ok(ok_json(devices.map(public).collect::<Vec<_>>()))
 }
 
 async fn revoke(

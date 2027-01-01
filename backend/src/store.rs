@@ -15,6 +15,8 @@ use tokio::sync::RwLock;
 pub struct MetadataStore {
     path: PathBuf,
     state: Arc<RwLock<LocalState>>,
+    #[cfg(feature = "server")]
+    pub sessions: Arc<crate::server::Sessions>,
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
@@ -37,6 +39,9 @@ pub struct AgentConnection {
     pub name: String,
     pub project_id: Option<String>,
     pub token_hash: String,
+    #[cfg(feature = "server")]
+    #[serde(default)]
+    pub account_version: Option<String>,
     pub created_at: NaiveDateTime,
     pub expires_at: NaiveDateTime,
 }
@@ -57,6 +62,8 @@ impl MetadataStore {
         Ok(Self {
             path,
             state: Arc::new(RwLock::new(state)),
+            #[cfg(feature = "server")]
+            sessions: Default::default(),
         })
     }
 
@@ -245,7 +252,34 @@ impl MetadataStore {
             .map(|m| m.role))
     }
 
-    #[cfg(test)]
+    #[cfg(feature = "server")]
+    pub async fn account_user(&self, name: &str) -> AppResult<AuthUser> {
+        let mut st = self.state.write().await;
+        let email = format!("{name}@selfhost.invalid");
+        let id = st.users.values().find(|p| p.email == email).map(|p| p.user_id);
+        let user = AuthUser {
+            id: id.unwrap_or_else(|| st.users.keys().copied().max().unwrap_or(0) + 1),
+            email, display_name: name.to_owned(), is_admin: false,
+            via_agent: false, token_project_scope: None,
+        };
+        if id.is_none() {
+            st.users.insert(user.id, UserProfile {
+                user_id: user.id, email: user.email.clone(), display_name: name.into(),
+                theme_pref: "auto".into(), editor_prefs: EditorPrefs::default(), last_seen_at: Utc::now(),
+            });
+            drop(st);
+            self.flush_local().await?;
+        }
+        Ok(user)
+    }
+
+    #[cfg(feature = "server")]
+    pub async fn members(&self, project: &str) -> Vec<ProjectMember> {
+        self.state.read().await.members.iter()
+            .filter(|m| m.project_id == project).cloned().collect()
+    }
+
+    #[cfg(any(test, feature = "server"))]
     pub async fn upsert_member(
         &self,
         project_id: &str,
@@ -285,10 +319,13 @@ impl MetadataStore {
         Ok(())
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "server"))]
     pub async fn remove_member(&self, project_id: &str, user_id: u32) -> AppResult<()> {
         {
             let mut st = self.state.write().await;
+            // Removing a hosted member also ends their single-paper AI grants.
+            #[cfg(feature = "server")]
+            st.connections.retain(|a| a.account_version.is_none() || a.user_id != user_id || a.project_id.as_deref() != Some(project_id));
             st.members.retain(|m| {
                 !(m.project_id == project_id
                     && m.user_id == user_id

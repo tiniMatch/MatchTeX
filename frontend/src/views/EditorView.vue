@@ -46,6 +46,11 @@
           </span>
         </button>
 
+        <button v-if="hosted && project?.role === 'owner'" class="btn btn-ghost btn-sm btn-compact"
+          aria-label="协作者" data-tip="协作者" @click="membersOpen = true">
+          <Users :size="16" :stroke-width="1.75" />
+          <span class="top-label">协作者</span>
+        </button>
         <button
           v-if="me && project"
           class="btn btn-ghost btn-sm btn-compact"
@@ -668,6 +673,9 @@
       @restored="reopenWorkspace"
     />
 
+    <ProjectMembers v-if="hosted && membersOpen && project?.role === 'owner'"
+      :project="projectId" @close="membersOpen = false" />
+
     <ProjectSettingsModal
       v-if="project"
       :open="settingsOpen"
@@ -724,7 +732,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
   AlertCircle,
@@ -746,6 +754,7 @@ import {
   FolderArchive,
   FolderPlus,
   History,
+  Users,
   ImagePlus,
   Bot,
   Loader2,
@@ -768,7 +777,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, ApiError, hosted } from '../api'
 import blank from '../../../templates/blank-zh/main.tex?raw'
 import { parseOutline, counterPlan, type CounterChange, type Entry, type Heading } from '../editor/structure'
 import { readTable, cellField } from '../editor/table'
@@ -1034,6 +1043,8 @@ const treeScrollEl = ref<HTMLElement | null>(null)
 const draggingPath = ref('')
 const dropTargetDir = ref<string | null>(null)
 const snapshotOpen = ref(false)
+const ProjectMembers = hosted ? defineAsyncComponent(() => import('../components/ProjectMembers.vue')) : null
+const membersOpen = ref(false)
 const settingsOpen = ref(false)
 const fileUploadEl = ref<HTMLInputElement | null>(null)
 const wordCountOpen = ref(false)
@@ -2340,7 +2351,17 @@ function startResize(target: 'sidebar' | 'pdf', ev: MouseEvent) {
 async function refreshPresence() {
   try {
     peers.value = await api.presence(projectId.value)
-  } catch {}
+  } catch (e) {
+    if (hosted && !disposed && e instanceof ApiError && e.status === 403) {
+      if (presenceTimer) window.clearInterval(presenceTimer)
+      if (pending.value || document.querySelector('[data-unsaved="true"]')) {
+        toast.show('协作权限已取消，请复制尚未保存的内容。', { tone: 'warning' })
+        return
+      }
+      project.value = null
+      accessError.value = '你已不在这篇论文的协作者名单中。'
+    }
+  }
 }
 
 

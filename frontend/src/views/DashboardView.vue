@@ -81,6 +81,10 @@
             </button>
           </div>
 
+          <button v-if="hosted && me" class="btn btn-ghost btn-sm" data-tip="退出登录" aria-label="退出登录" @click="logout">
+            <span class="account-name truncate">{{ me.display_name }}</span>
+            <LogOut :size="15" />
+          </button>
           <router-link v-if="me?.is_admin" to="/admin" class="btn btn-ghost btn-sm" aria-label="系统运行状态" data-tip="系统运行状态">
             <Activity :size="15" :stroke-width="1.75" />
             <span>状态</span>
@@ -219,6 +223,7 @@
                 <div class="proj-info">
                   <div class="proj-title-line">
                     <span class="proj-title truncate" :title="p.title">{{ listTitle(p) }}</span>
+                    <span class="badge" v-if="hosted && p.role !== 'owner'">{{ p.role === 'editor' ? '协作' : '只读' }}</span>
                     <span class="badge" v-if="copyLabel(p)">{{ copyLabel(p) }}</span>
                   </div>
                   <div v-if="subtitle(p)" class="proj-desc truncate">{{ subtitle(p) }}</div>
@@ -233,7 +238,7 @@
                 <button class="btn btn-ghost btn-sm duplicate" @click="duplicate(p)">
                   <Copy :size="15" :stroke-width="1.75" />创建副本
                 </button>
-                <button class="btn btn-ghost btn-icon" data-tip="复制本机论文链接" aria-label="复制本机论文链接" @click="copyProjectLink(p)">
+                <button class="btn btn-ghost btn-icon" :data-tip="linkLabel" :aria-label="linkLabel" @click="copyProjectLink(p)">
                   <Link2 :size="15" :stroke-width="1.75" />
                 </button>
                 <a
@@ -339,6 +344,7 @@ import {
   FileText,
   Flame,
   Link2,
+  LogOut,
   Moon,
   Plus,
   Search,
@@ -348,7 +354,7 @@ import {
   Upload,
   X,
 } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, hosted } from '../api'
 import { useSession } from '../composables/useSession'
 import { useSlidingIndicator } from '../composables/useSlidingIndicator'
 import { useToast } from '../composables/useToast'
@@ -421,6 +427,18 @@ const filteredProjects = computed(() => {
     return terms.every(term => fields.some(text => text?.includes(term)))
   })
 })
+
+const linkLabel = hosted ? '复制论文链接' : '复制本机论文链接'
+async function logout() {
+  if (!hosted) return
+  try {
+    const { serverApi } = await import('../serverApi')
+    await serverApi.logout()
+    location.replace('/')
+  } catch {
+    toast.show('退出失败，请重试', { tone: 'danger' })
+  }
+}
 
 function copyLabel(p:Project) {
   return p.title.match(/（(副本(?: \d+)?)）$/)?.[1]
@@ -571,7 +589,7 @@ async function copyProjectLink(p: Project) {
   const url = `${window.location.origin}/p/${encodeURIComponent(p.id)}`
   try {
     await navigator.clipboard.writeText(url)
-    toast.show('已复制本机论文链接', { tone: 'success' })
+    toast.show('已' + linkLabel, { tone: 'success' })
   } catch {
     toast.show('复制失败，请进入项目后复制地址栏链接')
   }
@@ -638,6 +656,7 @@ onBeforeUnmount(() => window.removeEventListener('focus', refreshOnReturn))
 </script>
 
 <style scoped>
+.account-name { max-width: min(120px, 20vw) }
 .material-import p { margin:16px 0 0; color:var(--text-secondary); line-height:1.65; font-size:14px; }
 .material-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; overflow-wrap:anywhere; font-size:14px; }
 .material-row button { flex:none; }

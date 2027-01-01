@@ -9,6 +9,9 @@ description = "微光排印 · MatchTeX — 本地 LaTeX 写作与编译工作�
 name = "matchtex"
 path = "src/main.rs"
 
+[features]
+server = []
+
 [dependencies]
 axum = { version = "0.7", features = ["ws", "multipart", "macros"] }
 tokio = { version = "1", features = ["full"] }
