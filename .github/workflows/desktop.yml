@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15]
+        os: [windows-2025, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -63,7 +63,7 @@ jobs:
   intel:
     needs: package
     name: Check universal ZIP on Intel
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
