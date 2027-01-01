@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="358" viewBox="0 0 860 358" role="img" aria-labelledby="title desc">
+  <title id="title">直接给 AI 发要求：润色摘要，用表 1 的数据把结论写清楚。</title>
+  <desc id="desc">原摘要只说明比较两条路线的日晒时间。修改后写明了模拟结果，沿湖路多用 1.5 分钟，却能少晒 3 分钟。</desc>
+  <rect width="860" height="358" rx="14" fill="#f5f2ec"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <path d="M32 33H56" stroke="#ab4a24" stroke-width="2.5"/>
+    <text x="67" y="40" fill="#994022" font-size="21" font-weight="600">直接给 AI 发要求：</text>
+    <text x="30" y="92" font-size="36" font-weight="600" fill="#193659">润色摘要，用表 1 的数据把结论写清楚。</text>
+    <rect x="24" y="119" width="812" height="215" rx="9" fill="#fffefa" stroke="#e5e1d8"/>
+    <path d="M47 220H813" stroke="#e7e3dc"/>
+    <text x="47" y="164" fill="#6d6760" font-size="22" font-weight="600">原稿</text>
+    <text x="126" y="164" font-size="25" fill="#5b6065">本文比较从宿舍到图书馆的两条路线。我们用一组模拟<tspan x="126" dy="36">数据，考察绕行能否减少日晒时间。</tspan></text>
+    <text x="47" y="262" fill="#236654" font-size="22" font-weight="600">改后</text>
+    <path d="M332 300 Q382 297 425 299 M558 300 Q596 297 633 299" stroke="#f7d58a" stroke-width="11"/>
+    <text x="126" y="262" font-size="25" fill="#193659">从宿舍到图书馆，沿湖绕行 120 米值得吗？模拟结果<tspan x="126" dy="38">显示，沿湖路多用 <tspan font-weight="650">1.5 分钟</tspan>，却能少晒 <tspan font-weight="650">3 分钟</tspan>。</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="284" viewBox="0 0 960 284" role="img" aria-labelledby="title">
+  <title id="title">接着让 AI 改排版：封面不显示页码，摘要用罗马数字，正文从第 1 页开始。</title>
+  <defs>
+    <g id="sheet">
+      <rect x="2" y="4" width="154" height="218" rx="3" fill="#223857" opacity=".08"/>
+      <rect width="154" height="218" rx="3" fill="#fffefa" stroke="#dad6cd"/>
+    </g>
+    <g id="paragraph" fill="none" stroke="#c1c7ca" stroke-width="3">
+      <path d="M10 0H116 M0 9H116 M0 18H116 M0 27H75"/>
+    </g>
+    <g id="ring" fill="none" stroke="#c05534" stroke-width="2" stroke-linecap="round">
+      <path d="M8 -13C-16 -16 -26 7 -6 12C15 17 26 -11 5 -12"/>
+    </g>
+  </defs>
+  <rect width="960" height="284" rx="14" fill="#f5f2ec"/>
+  <g fill="#1c3556" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <path d="M38 45h24" stroke="#a04827" stroke-width="2.5"/>
+    <text x="73" y="52" fill="#994022" font-size="23" font-weight="600">接着让 AI 改排版：</text>
+    <path d="M36 230 Q186 224 351 227" stroke="#f6d68c" stroke-width="12" fill="none"/>
+    <text x="36" y="119" font-size="36" font-weight="600">封面不显示页码，<tspan x="36" dy="55">摘要用罗马数字，</tspan><tspan x="36" dy="55">正文从第 1 页开始。</tspan></text>
+  </g>
+  <g fill="#1c3556" font-family="'Songti SC',SimSun,'Noto Serif CJK SC',serif" text-anchor="middle">
+    <g transform="translate(427 31)">
+      <use href="#sheet"/>
+      <text x="77" y="63" font-size="16" font-weight="700">本科毕业论文</text>
+      <path d="M32 91H122 M51 100H103" stroke="#7a8796" stroke-width="3"/>
+      <path d="M47 131H107 M47 142H107 M47 153H107 M47 164H107" stroke="#b1b7be" stroke-width="2"/>
+    </g>
+    <g transform="translate(599 31)">
+      <use href="#sheet"/>
+      <text x="77" y="38" font-size="16" font-weight="700">摘　要</text>
+      <use href="#paragraph" x="19" y="56"/>
+      <use href="#paragraph" x="19" y="96"/>
+      <path d="M19 143H48" stroke="#7a8796" stroke-width="4"/>
+      <path d="M53 143H121" stroke="#c1c7ca" stroke-width="3"/>
+      <text x="77" y="202" font-family="Georgia,serif" font-size="20">I</text>
+      <use href="#ring" x="77" y="195"/>
+    </g>
+    <g transform="translate(771 31)">
+      <use href="#sheet"/>
+      <text x="77" y="38" font-size="16" font-weight="700">1　绪论</text>
+      <use href="#paragraph" x="19" y="56"/>
+      <path d="M19 106H71" stroke="#7a8796" stroke-width="5"/>
+      <use href="#paragraph" x="19" y="122"/>
+      <text x="77" y="202" font-family="Georgia,serif" font-size="20">1</text>
+      <use href="#ring" transform="translate(77 195) rotate(18)"/>
+    </g>
+  </g>
+</svg>
