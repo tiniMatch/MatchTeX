@@ -1,7 +1,7 @@
 <h1 align="center"><img src="frontend/public/favicon.svg" width="30" height="30" alt=""> 微光排印 MatchTeX</h1>
 
 <p align="center">AI 时代的论文编辑器</p>
-<p align="center"><strong>论文想怎么改，直接告诉你的 AI。</strong></p>
+<p align="center"><strong>专心写内容，格式交给微光。</strong></p>
 
 <p align="center">
   <strong><a href="https://github.com/tiniMatch/MatchTeX/releases/download/v0.1.0/MatchTeX-Windows-x64.zip">下载 Windows 版</a></strong> · <strong><a href="https://github.com/tiniMatch/MatchTeX/releases/download/v0.1.0/MatchTeX-macOS-Universal.zip">下载 Mac 版</a></strong> · <a href="https://github.com/tiniMatch/MatchTeX/releases/tag/v0.1.0">v0.1.0</a>
@@ -9,27 +9,24 @@
 
 ## 有了 Word，为什么用微光？
 
-像用 Word 一样写正文，模板自动排版。[连接 AI](#连接-ai-改稿) 后，它能通读全文、直接改稿，省去来回复制粘贴。
+像用 Word 一样写正文，LaTeX 按模板排版。增删章节或图表，目录、编号和交叉引用都会自动更新。
+
+[连接 Codex、Claude Code 等 AI 助手](#连接-ai-改稿)，直接告诉它你想怎么改。它能通读全文、改内容、调排版，省去来回复制粘贴。
 
 ![直接给 AI 发要求：润色摘要，用表 1 的数据把结论写清楚。示例论文改后写明了模拟结果，沿湖路多用 1.5 分钟，却能少晒 3 分钟。](docs/images/revision.svg)
 
 ![接着让 AI 改排版：封面不显示页码，摘要用罗马数字，正文从第 1 页开始。](docs/images/pagination.svg)
 
-**从一句话到整篇论文，都可以请 AI 帮你改。**
-
-- 「把摘要译成英文，沿用正文的术语。」
-- 「合并第二章里重复的两节，保留引用。」
-- 「把表 3 画成折线图，标出峰值。」
-- 「按学校要求统一参考文献格式。」
-
-在微光里逐句看改动，对照两版 PDF，满意再点「采用修改」。
+改好后，在微光里对照原稿和修改稿，满意再点「采用修改」。
 
 ## 第一次打开
 
 - **Windows 10/11 x64**　完整解压到简短的英文目录（如 `C:\MatchTeX`），双击 `MatchTeX.exe`。
 - **macOS 13+**　解压后双击 `MatchTeX.app`，支持 Apple 芯片和 Intel。
 
-浏览器会自动打开[微光](http://127.0.0.1:8090)。点「新建论文」，选模板、填名称就能写。无需注册或另装 LaTeX。
+浏览器会自动打开[微光](http://127.0.0.1:8090)。点「新建论文」，选模板、填名称就能写。
+
+本地版无需注册或另装 LaTeX，暂不支持多人在线合写。
 
 <details>
 <summary>打开时遇到系统提示？</summary>
@@ -67,34 +64,15 @@ Windows 请保留 `MatchTeX.exe` 旁的 `Resources` 文件夹。中文安装路�
 
 </details>
 
-<details>
-<summary>插入新表后，正文里的表号会跟着变吗？</summary>
-
-用工具栏的「引用」插入表号，就会跟着变。手打的数字不会更新。下面是辽宁大学计科模板的实测结果。
-
-| 这次改了什么 | 表格上方的标题 | 正文里的引用 |
-| --- | --- | --- |
-| 原稿按全文编号 | 表 2　日晒时间 | 见表 2 |
-| 改成按章编号 | 表 2.1　日晒时间 | 见表 2.1 |
-| 在它前面再插一张表 | 表 2.2　日晒时间 | 见表 2.2 |
-
-</details>
-
 ### 连接 AI 改稿
 
-1. 点「让 AI 帮我改」→「复制邀请」，发给 Codex、Claude Code 等能在电脑上执行命令的 AI 助手。
-2. 回微光核对连接码，点「确认连接」。之后直接在原来的 AI 对话里提要求。
+1. 打开要改的论文。想先试试，可以在首页导入下载包里的 [校园步行路线研究.tex](docs/校园步行路线研究.tex)。
+2. 点右上角「让 AI 帮我改」→「复制邀请」，发给能在你电脑上执行命令的 AI 助手。
+3. 回微光核对连接码，点「确认连接」。在刚才的 AI 对话里说出修改要求。
 
-<details>
-<summary>用示例论文试一次</summary>
+> 用表 1 的模拟数据和文中的公式，算算沿湖走要多花几分钟、能少晒几分钟。把结果写进摘要和结论，保留原始数据。
 
-在首页导入下载包里的 [校园步行路线研究.tex](docs/校园步行路线研究.tex)，像这样请 AI 修改摘要和结论。
-
-> 根据表 1 和公式，算算沿湖走要多花几分钟、能少晒几分钟。把结果写进摘要和结论，保留原始数据。
-
-点「查看修改稿」核对结果。上方的摘要示例就来自这篇论文，数据为模拟值。
-
-</details>
+回微光点「查看修改稿」，左边核对改动，右边看 PDF。
 
 ![示例论文的修改稿。左侧逐句对照摘要和结论，右侧查看排好的 PDF。](docs/images/review.jpg)
 
