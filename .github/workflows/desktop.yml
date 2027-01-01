@@ -1,0 +1,112 @@
+name: MatchTeX desktop
+on: workflow_dispatch
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+  CARGO_TERM_COLOR: never
+  MACOSX_DEPLOYMENT_TARGET: '13.0'
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    name: Package and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Build editor and run writing tests
+        working-directory: frontend
+        run: |
+          npm install --global pnpm@10.33.4
+          pnpm install --frozen-lockfile
+          pnpm build
+          node --experimental-strip-types --test tests/writing.test.mjs
+      - name: Prepare portable TeX Live
+        run: python packaging/texlive.py runtime
+      - name: Build Windows x64
+        if: runner.os == 'Windows'
+        run: |
+          cargo build --locked --release --manifest-path backend/Cargo.toml
+          python packaging/bundle.py runtime/tex backend/target/release/matchtex.exe output/dist
+      - name: Build universal macOS app
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add x86_64-apple-darwin
+          cargo build --locked --release --manifest-path backend/Cargo.toml --target aarch64-apple-darwin --target x86_64-apple-darwin
+          lipo -create backend/target/{aarch64,x86_64}-apple-darwin/release/matchtex -output server
+          python packaging/bundle.py runtime/tex server output/dist --universal
+      - name: Extract, run all templates, restart and verify persisted documents
+        run: python -u packaging/verify.py output/dist/*.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bundle-${{ runner.os }}
+          path: output/dist/*.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  intel:
+    needs: package
+    name: Check universal ZIP on Intel
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bundle-macOS
+      - run: python3 -u packaging/verify.py MatchTeX-macOS-Universal.zip
+
+  draft:
+    needs: [package, intel]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: bundle-*
+          merge-multiple: true
+      - name: Prepare a draft from the tested archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum MatchTeX-Windows-x64.zip MatchTeX-macOS-Universal.zip | tee SHA256SUMS.txt
+          cat > release.md <<'NOTES'
+          **微光排印 · 本地完整版**，内含便携 TeX Live、中文字体和 6 套论文模板。无需安装编程工具或单独安装 LaTeX。
+
+          | 系统 | 下载哪个文件 | 解压后怎么用 |
+          | --- | --- | --- |
+          | Windows 10/11 x64 | `MatchTeX-Windows-x64.zip` | 完整解压到短路径，双击 `MatchTeX.exe`，保留旁边的 Resources 文件夹 |
+          | macOS 13+，Apple 芯片和 Intel | `MatchTeX-macOS-Universal.zip` | 解压后打开 `MatchTeX.app`，也可将它移至“应用程序” |
+
+          浏览器会自动打开 [本机工作台](http://127.0.0.1:8090)。点击「新建论文」或导入包内的《校园步行路线研究.tex》试一试。GitHub 自动附带的 Source code 仅供开发。
+
+          关闭浏览器不会退出微光。Windows 在启动窗口按 Ctrl+C，Mac 在程序坞退出。论文保存在 Windows 的 `%LOCALAPPDATA%\MatchTeX` 或 Mac 的 `~/Library/Application Support/MatchTeX`。升级前请先退出并备份这个目录。
+
+          首个公开预览版，未使用商业发行证书签名或经 Apple 公证，首次运行可能收到系统提示。请核对下载来源和 SHA256SUMS.txt。[了解 macOS 提示](https://support.apple.com/zh-cn/102445)。仅打开可信的 TeX 工程，不要将本地端口转发到公网。
+
+          复杂工程的额外宏包及院校指定商业字体可能需要另备。模板为排版参考，交稿前请核对本校要求。
+          NOTES
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title '微光排印 MatchTeX v0.1.0 · Windows 与 Mac 本地完整版' \
+            --notes-file release.md MatchTeX-Windows-x64.zip MatchTeX-macOS-Universal.zip SHA256SUMS.txt
