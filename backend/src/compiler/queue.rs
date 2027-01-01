@@ -412,22 +412,9 @@ impl CompileQueue {
         args.push(main_slash.clone());
 
         let mut cmd = Command::new(&latexmk_exe);
-        cmd.env("TEXMFCNF", &texmfcnf_env);
-        // The Windows script wrapper re-discovers its path using the ANSI code
-        // page. Use the bundled interpreter and explicit trees after relocation.
-        #[cfg(windows)]
-        if let Some(tex) = latexmk_exe.ancestors().nth(3).filter(|p| p.join("../MatchTeX.toml").is_file()) {
-            let base = tex.to_string_lossy().replace('\\', "/");
-            let base = base.strip_prefix("//?/").unwrap_or(&base);
-            cmd = Command::new(tex.join("tlpkg/tlperl/bin/perl.exe"));
-            cmd.arg(tex.join("texmf-dist/scripts/latexmk/latexmk.pl"))
-                .env("PERL5LIB", tex.join("tlpkg/tlperl/lib"))
-                .env("TEXMFROOT", base)
-                .env("TEXMFLOCAL", format!("{base}/texmf-local"))
-                .env("TEXMFCNF", format!("{texmfcnf_env}{base};{base}/texmf-dist/web2c"));
-        }
         cmd.current_dir(&compile_src_dir)
             .args(&args)
+            .env("TEXMFCNF", &texmfcnf_env)
             .env("LC_ALL", "C.UTF-8")
             .env("LANG", "C.UTF-8")
             .stdout(Stdio::piped())
