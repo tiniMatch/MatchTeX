@@ -1,0 +1,5 @@
+# Keep template and sample sources identical on Windows and Unix.
+*.tex text eol=lf
+*.sty text eol=lf
+*.bib text eol=lf
+*.cls text eol=lf
