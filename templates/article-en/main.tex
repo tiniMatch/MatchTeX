@@ -1,7 +1,10 @@
 % !TEX program = xelatex
 \documentclass[12pt, a4paper]{article}
 
-\usepackage[UTF8,scheme=plain,fontset=fandol]{ctex}
+\IfFileExists{ctex-fontset-yinshui.def}%
+  {\PassOptionsToPackage{fontset=yinshui}{ctex}}%
+  {\PassOptionsToPackage{fontset=fandol}{ctex}}
+\usepackage[UTF8,scheme=plain]{ctex}
 \usepackage{geometry}
 \geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
 
