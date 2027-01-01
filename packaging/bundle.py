@@ -58,8 +58,8 @@ def mac_app(root, server, universal):
         parts.append(part)
     run('lipo', '-create', *parts, '-output', mac / 'MatchTeX')
     shutil.copy2(server, mac / 'matchtex-server')
-    for path in mac.iterdir():
-        run('codesign', '--force', '-s', '-', path)
+    # Sign nested code before the outer bundle, regardless of directory order.
+    run('codesign', '--force', '-s', '-', mac / 'matchtex-server')
     return content / 'Resources'
 
 
