@@ -1,6 +1,7 @@
 % !TEX program = xelatex
 % 辽宁大学课程报告 / 实验报告模板
 % Windows 的中文补充字体可能未安装。字库齐全时保留系统字体。
+%TC:ignore
 \ExplSyntaxOn
 \sys_if_platform_windows:T {
   \clist_map_inline:nn { simsun.ttc, simhei.ttf, simkai.ttf, simfang.ttf } {
@@ -13,6 +14,7 @@
   }
 }
 \ExplSyntaxOff
+%TC:endignore
 \documentclass[11pt, a4paper]{ctexart}
 \ifdefined\xeCJKsetup
   \xeCJKsetup{CJKmath=true}
