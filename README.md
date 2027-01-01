@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>多人在线协作</strong> · <a href="#docker-自部署">用 Docker 自建站点</a>，邀请同学实时合写，也可以给导师只读权限。
+  <strong>多人在线协作</strong> · <a href="#docker-自部署">用 Docker 一条命令启动</a>，邀请同学实时合写，也可以给导师只读权限。
 </p>
 
 ## 有了 Word，为什么用微光？
@@ -110,20 +110,27 @@ Windows 请保留 `MatchTeX.exe` 旁的 `Resources` 文件夹。中文安装路�
 
 适合课题组、竞赛队等互相信任的小团队。部署一次，大家用浏览器实时合写。各自的论文默认私有，创建者可以按篇添加可编辑或只读成员。只发链接不会开放权限。
 
-准备支持 Landlock 文件和网络限制的 Linux 主机（建议内核 6.7 或更新）、Docker 和 Compose v2。在仓库根目录执行以下命令。
+在 Linux 服务器的空目录运行下面这条命令，即可下载[完整镜像](https://github.com/tiniMatch/MatchTeX/pkgs/container/matchtex)并启动。内含 TeX 和中文字体，无需自行编译微光。
+
+需要 Docker、Compose v2 或更新版本和 curl。支持 AMD64 和 ARM64，内核须启用 Landlock 文件和网络限制（建议 Linux 6.7 或更新版本）。
 
 ```sh
-docker compose up -d --build
+curl -fsSLO https://raw.githubusercontent.com/tiniMatch/MatchTeX/main/compose.yaml && docker compose up -d
+```
+
+在同一目录为每个人创建账号。把下面的用户名换成你们自己的。
+
+```sh
 docker compose exec matchtex matchtex account add alice
 docker compose exec matchtex matchtex account add bob
 ```
 
-首次构建会下载 TeX 和中文字体。把输出的个人登录码分别私发给本人。在[本机站点](http://127.0.0.1:8091)登录，打开论文，点「协作者」添加对方的用户名。对方在「我的论文」中即可打开。
+把输出的个人登录码分别私发给本人。默认只能在[服务器本机](http://127.0.0.1:8091)访问，远程使用请按下方说明配置域名。登录后打开论文，点「协作者」添加对方的用户名，对方就能在「我的论文」中打开。
 
 <details>
 <summary>让同学从外网访问</summary>
 
-用独立域名指向服务器，在仓库根目录的 `.env` 写入实际站点地址，再执行 `docker compose up -d`。
+用独立域名指向服务器，在 `compose.yaml` 同目录的 `.env` 写入实际站点地址，再执行 `docker compose up -d`。
 
 ```dotenv
 MATCHTEX_ORIGIN=https://papers.example.org
@@ -142,10 +149,11 @@ papers.example.org {
 </details>
 
 <details>
-<summary>账号、备份与运行边界</summary>
+<summary>账号、备份与升级</summary>
 
 - 用户名可用 1–32 位小写字母、数字、短横线或下划线。登录码相当于密码，用 `docker compose exec matchtex matchtex account reset alice` 换新码，换成 `disable alice` 可停用。重置会使旧登录码、现有会话和 AI 授权失效。
 - 单实例运行。论文、账号及历史版本保存在 Docker 的 `papers` 数据卷中，独立于桌面版。重启后重新登录。停服后备份整个卷，妥善保管备份，切勿执行 `docker compose down -v`。
+- 升级前先备份，再在原部署目录运行 `docker compose pull && docker compose up -d`。从旧版源码构建切换到镜像时，保留原目录名、Compose 项目名和 `.env`，以便继续使用同一个数据卷。
 - 容器以普通用户运行，启动时检查编译隔离。请只给可信成员开账号，导入可信工程。学校指定的商业字体和额外宏包需自行安装到镜像。
 
 </details>

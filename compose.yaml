@@ -1,6 +1,6 @@
 services:
   matchtex:
-    build: .
+    image: ghcr.io/tinimatch/matchtex:latest
     init: true
     restart: unless-stopped
     environment:
