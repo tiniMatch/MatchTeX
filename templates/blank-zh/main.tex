@@ -1,0 +1,48 @@
+% !TEX program = xelatex
+\documentclass[12pt, a4paper,fontset=fandol]{ctexart}
+
+\usepackage{geometry}
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+
+\usepackage{amsmath, amssymb, bm}
+% 正文使用覆盖常见科学符号的西文字体，数学环境仍由 LaTeX 排版。
+\ifdefined\XeTeXversion
+  \xeCJKsetup{CJKmath=true}
+  \IfFontExistsTF{FreeSerif.otf}{%
+    \setmainfont{FreeSerif}[Extension=.otf,UprightFont=*,
+      BoldFont=*Bold,ItalicFont=*Italic,BoldItalicFont=*BoldItalic]
+  }{%
+    \IfFontExistsTF{XITS-Regular.otf}{%
+      \setmainfont{XITS}[Extension=.otf,UprightFont=*-Regular,
+        BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+    }{}
+  }
+\fi
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[normalem]{ulem}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{plain}
+\RenewDocumentEnvironment{abstract}{+b}{%
+  \IfBlankF{#1}{%
+    \par{\centering\heiti\zihao{4}\abstractname\par}\nobreak\smallskip
+    #1\par
+  }%
+}{}
+
+\title{}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% 在此填写摘要
+\end{abstract}
+
+\section{引言}
+% 从这里开始写作。正文中的百分号请写成 \%。
+
+\end{document}

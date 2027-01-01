@@ -1,0 +1,18 @@
+# Secrets & local configs
+backend/config/config.toml
+*.local.toml
+.env
+.env.*
+
+# Build artifacts
+backend/target/
+frontend/node_modules/
+frontend/dist/
+dist-release/
+
+# Local runtime data
+data/
+texdata/
+*.log
+.DS_Store
+/test/

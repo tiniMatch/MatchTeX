@@ -1,0 +1,23 @@
+% MatchTeX 受限 TeX 安全沙箱配置 (texmf.cnf)
+% 通过环境变量 TEXMFCNF 注入，优先级高于系统默认 texmf.cnf
+% 目的：禁止执行外部系统命令、禁止跨项目目录读写服务器敏感文件
+
+% 彻底禁用 \write18 / shell-escape（禁止任意命令执行）
+shell_escape = f
+shell_escape_commands = none
+
+% Paranoid 模式：禁止向当前目录及子目录以外写入文件
+openout_any = p
+
+% Paranoid 模式：禁止读取当前目录及 TeX 系统树以外的绝对路径或 ../ 父级文件
+openin_any = p
+
+% 限制 TeX 内存与行长上限，避免恶意宏导致异常内存膨胀
+main_memory = 8000000
+extra_mem_top = 4000000
+extra_mem_bot = 4000000
+max_strings = 500000
+buf_size = 200000
+error_line = 254
+half_error_line = 238
+max_print_line = 1000

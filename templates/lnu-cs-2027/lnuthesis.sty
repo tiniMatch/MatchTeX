@@ -1,0 +1,648 @@
+% ============================================================================
+% lnuthesis.sty - 辽宁大学本科毕业论文（设计）LaTeX 样式宏包（2027 届规范）
+% 编译引擎：XeLaTeX + Biber（强制 GB/T 7714-2025 顺序编码制）
+% 设计原则：尽量采用标准 LaTeX 结构，与微光排印写作模式保持良好兼容
+% ============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lnuthesis}[2027/01/01 v3.2 Liaoning University Undergraduate Thesis Style]
+
+% ---- 基础依赖宏包 ----
+\RequirePackage{kvoptions}
+\RequirePackage{etoolbox}
+\RequirePackage{xparse}
+\RequirePackage{calc}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{longtable}
+\RequirePackage{multirow}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{amsmath, amssymb, bm}
+\RequirePackage{enumitem}
+\RequirePackage{pifont}
+\IfFileExists{tabulary.sty}{\RequirePackage{tabulary}}{}
+\IfFileExists{makecell.sty}{\RequirePackage{makecell}}{}
+\IfFileExists{threeparttable.sty}{\RequirePackage{threeparttable}}{}
+\newif\iflnu@hascjkul
+\IfFileExists{l3draw.sty}{%
+  \RequirePackage{xeCJKfntef}%
+  \lnu@hascjkultrue
+}{%
+  \lnu@hascjkulfalse
+}
+\newcommand{\lnu@multilineuline}[1]{%
+  \iflnu@hascjkul
+    \CJKunderline[thickness=0.6pt, depth=3pt]{#1}%
+  \else
+    \underline{\parbox[b]{\lnu@fieldwidth}{\linespread{1.3}\centering\songti\bfseries\zihao{4}#1\strut}}%
+  \fi
+}
+\RequirePackage[hidelinks, bookmarksnumbered=true, pdfencoding=auto]{hyperref}
+
+% ---- 宏包选项 ----
+\SetupKeyvalOptions{family=lnu, prefix=lnu@}
+% 图表公式默认全文连续编号（false）；图表较多需分章编号时可设为 true
+\DeclareBoolOption[false]{chapternumbering}
+\ProcessKeyvalOptions*
+
+% ---- 页面布局：正文及前后置页面四周 2.5cm + 左侧装订线 0.5cm；页脚距底边约 1.75cm ----
+\geometry{
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  bindingoffset=0.5cm,
+  headheight=0pt,
+  headsep=0pt,
+  footskip=0.90cm
+}
+
+% ---- 字体配置：优先调用学校指定的 Windows/方正授权字体，缺失时自动回退并保留字重一致性 ----
+\ifdefined\XeTeXversion
+  \xeCJKsetup{CJKmath=true}
+  % 1) 西文字体：Times New Roman（无该字体时回退到度量一致的开源 TeX Gyre Termes / XITS / FreeSerif）
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+  }{%
+    \IfFontExistsTF{texgyretermes-regular.otf}{%
+      \setmainfont{texgyretermes}[%
+        Extension=.otf,
+        UprightFont=*-regular,
+        BoldFont=*-bold,
+        ItalicFont=*-italic,
+        BoldItalicFont=*-bolditalic]%
+    }{%
+      \IfFontExistsTF{XITS-Regular.otf}{%
+        \setmainfont{XITS}[%
+          Extension=.otf,
+          UprightFont=*-Regular,
+          BoldFont=*-Bold,
+          ItalicFont=*-Italic,
+          BoldItalicFont=*-BoldItalic]%
+      }{%
+        \IfFontExistsTF{FreeSerif.otf}{%
+          \setmainfont{FreeSerif}[%
+            Extension=.otf,
+            UprightFont=*,
+            BoldFont=*Bold,
+            ItalicFont=*Italic,
+            BoldItalicFont=*BoldItalic]%
+        }{}%
+      }%
+    }%
+  }
+
+  % 2) 宋体（含用于正文页码、封面学号/日期、图表编号数字的西文数字宋体族 \lnu@songnum）
+  % Scale=1.00375 与 ctex 的 bp/pt 换算保持一致，确保 PDF 中精确输出 10.5pt / 12.0pt / 14.0pt
+  \IfFontExistsTF{SimSun}{%
+    \setCJKmainfont{SimSun}[AutoFakeBold=2.2]%
+    \setCJKfamilyfont{zhsong}{SimSun}[AutoFakeBold=2.2]%
+    \newfontfamily\lnu@songnum{SimSun}[Scale=1.00375, AutoFakeBold=2.2]%
+  }{%
+    \IfFontExistsTF{Songti SC}{%
+      \newfontfamily\lnu@songnum{Songti SC}[Scale=1.00375, UprightFont={Songti SC Regular}, BoldFont={Songti SC Bold}]%
+    }{%
+      \IfFontExistsTF{FandolSong-Regular.otf}{%
+        \newfontfamily\lnu@songnum{FandolSong}[Scale=1.00375, Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold]%
+      }{%
+        \newcommand{\lnu@songnum}{\rmfamily}%
+      }%
+    }%
+  }
+
+  % 3) 黑体：优先 SimHei；macOS 缺失 SimHei 时将 zhhei 提升为 Heiti SC Medium（字重更贴近中易黑体）
+  \IfFontExistsTF{SimHei}{%
+    \setCJKsansfont{SimHei}[AutoFakeBold=2.0]%
+    \setCJKfamilyfont{zhhei}{SimHei}[AutoFakeBold=2.0]%
+  }{%
+    \IfFontExistsTF{Heiti SC}{%
+      \setCJKfamilyfont{zhhei}{Heiti SC}[UprightFont={Heiti SC Medium}, BoldFont={Heiti SC Medium}, AutoFakeBold=1.8]%
+    }{}%
+  }
+
+  % 4) 仿宋（致谢专用）：优先仿宋_GB2312 -> FangSong -> STFangsong -> FandolFang
+  \IfFontExistsTF{FangSong_GB2312}{%
+    \setCJKfamilyfont{zhfs}{FangSong_GB2312}[AutoFakeBold=2.0]%
+    \newfontfamily\lnu@fangnum{FangSong_GB2312}[Scale=1.00375]%
+  }{%
+    \IfFontExistsTF{FangSong}{%
+      \setCJKfamilyfont{zhfs}{FangSong}[AutoFakeBold=2.0]%
+      \newfontfamily\lnu@fangnum{FangSong}[Scale=1.00375]%
+    }{%
+      \IfFontExistsTF{STFangsong}{%
+        \newfontfamily\lnu@fangnum{STFangsong}[Scale=1.00375]%
+      }{%
+        \IfFontExistsTF{FandolFang-Regular.otf}{%
+          \newfontfamily\lnu@fangnum{FandolFang}[Scale=1.00375, Extension=.otf, UprightFont=*-Regular]%
+        }{%
+          \newcommand{\lnu@fangnum}{\lnu@songnum}%
+        }%
+      }%
+    }%
+  }
+
+  % 5) 封面论文题目字体：优先方正楷体_GB2312（系统族名与常见文件名均检测），缺失时回退至标准楷体
+  \IfFontExistsTF{方正楷体_GB2312}{%
+    \newCJKfontfamily\lnu@titlefont{方正楷体_GB2312}[AutoFakeBold=2.0]%
+  }{%
+    \IfFontExistsTF{FZKai-Z03S}{%
+      \newCJKfontfamily\lnu@titlefont{FZKai-Z03S}[AutoFakeBold=2.0]%
+    }{%
+      \IfFontExistsTF{FZKai-Z03}{%
+        \newCJKfontfamily\lnu@titlefont{FZKai-Z03}[AutoFakeBold=2.0]%
+      }{%
+        \IfFontExistsTF{FangZhengKaiTi_GB2312}{%
+          \newCJKfontfamily\lnu@titlefont{FangZhengKaiTi_GB2312}[AutoFakeBold=2.0]%
+        }{%
+          \IfFontExistsTF{FZKTJW.TTF}{%
+            \newCJKfontfamily\lnu@titlefont{FZKTJW.TTF}[AutoFakeBold=2.0]%
+          }{%
+            \IfFontExistsTF{KaiTi_GB2312}{%
+              \newCJKfontfamily\lnu@titlefont{KaiTi_GB2312}[AutoFakeBold=2.0]%
+            }{%
+              \IfFontExistsTF{KaiTi}{%
+                \newCJKfontfamily\lnu@titlefont{KaiTi}[AutoFakeBold=2.0]%
+              }{%
+                \newcommand{\lnu@titlefont}{\kaishu}%
+              }%
+            }%
+          }%
+        }%
+      }%
+    }%
+  }
+\else
+  \newcommand{\lnu@songnum}{\rmfamily}
+  \newcommand{\lnu@fangnum}{\rmfamily}
+  \newcommand{\lnu@titlefont}{\kaishu}
+\fi
+
+% ---- 正文基础排版：宋体小四 (12pt)，1.5 倍行距，段前段后 0，首行缩进 2 汉字 ----
+% 不加载 setspace，直接用 \linespread，避免 \setstretch 触发 \@currsize 重置局部字号
+\linespread{1.5}\selectfont
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+
+% ---- 列表样式 ----
+\setlist{nosep, leftmargin=2\ccwd, itemsep=0pt, parsep=0pt, topsep=0pt}
+
+% ---- 页眉页脚样式（全篇无页眉、无页眉线） ----
+\fancypagestyle{front}{% 前置部分（摘要、Abstract、目录）：大写罗马数字，Times New Roman 五号居中
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\zihao{5}\rmfamily\thepage}%
+}
+\fancypagestyle{main}{% 正文及后置部分：—1—，数字与横线均严格为宋体五号居中
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\zihao{5}\songti\lnu@songnum\textemdash\thepage\textemdash}%
+}
+\fancypagestyle{plain}{% 覆盖默认 plain，防止意外出现页眉
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\zihao{5}\songti\lnu@songnum\textemdash\thepage\textemdash}%
+}
+
+% ---- 标题样式：1 / 1.1 / 1.1.1 ----
+% 一级标题：另起一页，黑体三号 (16pt) 居中，段前后均 0.5 行
+% 二级标题：黑体四号 (14pt) 左对齐
+% 三级标题：黑体小四 (12pt) 左对齐
+\ctexset{
+  section = {
+    format     = \centering\heiti\zihao{3},
+    name       = {},
+    number     = \arabic{section},
+    aftername  = \hspace{0.5em},
+    beforeskip = 0.5\baselineskip,
+    afterskip  = 0.5\baselineskip,
+    fixskip    = true,
+  },
+  subsection = {
+    format     = \raggedright\heiti\zihao{4},
+    name       = {},
+    number     = \arabic{section}.\arabic{subsection},
+    aftername  = \hspace{0.5em},
+    beforeskip = 0.5\baselineskip,
+    afterskip  = 0.5\baselineskip,
+    fixskip    = true,
+  },
+  subsubsection = {
+    format     = \raggedright\heiti\zihao{-4},
+    name       = {},
+    number     = \arabic{section}.\arabic{subsection}.\arabic{subsubsection},
+    aftername  = \hspace{0.5em},
+    beforeskip = 0.3\baselineskip,
+    afterskip  = 0.3\baselineskip,
+    fixskip    = true,
+  },
+}
+
+% 致谢页底自动落款（复用封面姓名与提交日期，不暴露为额外封面填写项）
+\newif\iflnu@inack
+\lnu@inackfalse
+\newcommand{\AckPlace}[1]{\def\lnu@ackplace{#1}}
+\def\lnu@ackplace{于沈阳}
+\newcommand{\lnu@flushack}{%
+  \iflnu@inack
+    \lnu@inackfalse
+    \ifboolexpr{not test {\ifdefempty{\lnu@author}} or not test {\ifdefempty{\lnu@submitdate}}}{%
+      \par\vfill
+      \begin{flushright}
+        \linespread{1.5}\fangsong\zihao{-4}%
+        \ifdefempty{\lnu@author}{}{\lnu@author\par}%
+        \ifdefempty{\lnu@submitdate}{}{%
+          {\lnu@fangnum\lnu@submitdate}\ifdefempty{\lnu@ackplace}{}{\quad\lnu@ackplace}\par
+        }%
+      \end{flushright}
+      \vspace*{1.2cm}%
+    }{}%
+  \fi
+}
+\AtEndDocument{\lnu@flushack}
+
+% 重写 \section：编号一级标题另起一页；\section*{附录}/\section*{致谢} 自动拉宽、入目录、致谢切仿宋
+\let\lnu@origsection\section
+\RenewDocumentCommand{\section}{s o m}{%
+  \lnu@flushack
+  \clearpage
+  \IfBooleanTF{#1}{%
+    \phantomsection
+    \ifstrequal{#3}{附录}{%
+      \addcontentsline{toc}{section}{\texorpdfstring{附\quad 录}{附录}}%
+      \lnu@origsection*{附\quad 录}%
+      \linespread{1.5}\songti\zihao{-4}%
+    }{%
+      \ifstrequal{#3}{致谢}{%
+        \addcontentsline{toc}{section}{\texorpdfstring{致\quad 谢}{致谢}}%
+        \lnu@origsection*{致\quad 谢}%
+        \linespread{1.5}\fangsong\zihao{-4}%
+        \lnu@inacktrue
+      }{%
+        \addcontentsline{toc}{section}{#3}%
+        \lnu@origsection*{#3}%
+        \linespread{1.5}\songti\zihao{-4}%
+      }%
+    }%
+  }{%
+    \linespread{1.5}\songti\zihao{-4}%
+    \IfNoValueTF{#2}{\lnu@origsection{#3}}{\lnu@origsection[#2]{#3}}%
+  }%
+}
+
+% ---- 动态目录样式（重写标准 \tableofcontents，零第三方依赖，支持单页与多页目录） ----
+% 标题黑体三号居中；一级目录黑体四号顶格；二级、三级目录宋体小四缩进，带点引导线
+\setcounter{tocdepth}{3}
+\renewcommand{\@dotsep}{2.2}
+\newcommand{\lnu@tocnumline}[1]{#1\hspace{0.5em}}
+\newcommand{\lnu@tocline}[4]{% #1=左缩进, #2=字体样式, #3=标题, #4=页码
+  \begingroup
+    \parindent \z@
+    \leftskip #1\relax
+    \rightskip \@pnumwidth
+    \parfillskip -\@pnumwidth
+    \leavevmode #2%
+    \let\numberline\lnu@tocnumline
+    #3\nobreak
+    \leaders\hbox{$\m@th\mkern \@dotsep mu\hbox{.}\mkern \@dotsep mu$}\hfill
+    \nobreak\hb@xt@\@pnumwidth{\hss\rmfamily#4}\par
+  \endgroup
+}
+\renewcommand*\l@section[2]{%
+  \ifnum \c@tocdepth >\z@
+    \addpenalty\@secpenalty
+    \addvspace{0.20\baselineskip \@plus\p@}%
+    \lnu@tocline{0em}{\heiti\zihao{4}}{#1}{#2}%
+  \fi
+}
+\renewcommand*\l@subsection[2]{%
+  \ifnum \c@tocdepth >\@ne
+    \lnu@tocline{1.5em}{\songti\zihao{-4}}{#1}{#2}%
+  \fi
+}
+\renewcommand*\l@subsubsection[2]{%
+  \ifnum \c@tocdepth >\tw@
+    \lnu@tocline{3.0em}{\songti\zihao{-4}}{#1}{#2}%
+  \fi
+}
+
+\renewcommand{\tableofcontents}{%
+  \clearpage
+  \pagestyle{front}%
+  {\par\vspace*{0.5\baselineskip}%
+   \centering\heiti\zihao{3}目\quad 录\par
+   \vspace{0.5\baselineskip}}%
+  {\setlength{\parindent}{0pt}\linespread{1.22}\selectfont\@starttoc{toc}}%
+  \clearpage
+}
+
+% ---- 图、表、公式编号与标题样式 ----
+% 图号/表号中的阿拉伯数字严格采用宋体五号 (10.5pt)；图名/表名中文宋体五号，英文 Times New Roman 五号
+% 编号与名称间空 1 格无冒号；图名置图下居中，表名置表上居中
+\DeclareCaptionFont{lnufive}{\zihao{5}\songti}
+\DeclareCaptionLabelFormat{lnulabel}{#1~{\lnu@songnum #2}}
+\captionsetup{
+  font=lnufive,
+  labelformat=lnulabel,
+  labelsep=space,
+  justification=centering,
+  skip=6pt
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+\iflnu@chapternumbering
+  \counterwithin{figure}{section}
+  \counterwithin{table}{section}
+  \counterwithin{equation}{section}
+  \renewcommand{\thefigure}{\thesection.\arabic{figure}}
+  \renewcommand{\thetable}{\thesection.\arabic{table}}
+  \renewcommand{\theequation}{\thesection.\arabic{equation}}
+\fi
+
+% ---- 全面控制所有常用表格环境的字号与排版（普通表、跨页表、无表题表、自适应宽表） ----
+% 规范三线表线宽（顶线/底线 1.2pt，表头分隔线 0.5pt）
+\setlength{\heavyrulewidth}{1.2pt}
+\setlength{\lightrulewidth}{0.5pt}
+\setlength{\cmidrulewidth}{0.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{8pt}
+
+\newcommand{\lnu@tablesetup}{%
+  \linespread{1.2}\zihao{5}\songti
+  \renewcommand{\arraystretch}{1.15}%
+}
+% 覆盖浮动表格容器（包含无表题 table 环境及表注文字）
+\AtBeginEnvironment{table}{\lnu@tablesetup\setlength{\parindent}{0pt}}
+\AtBeginEnvironment{table*}{\lnu@tablesetup\setlength{\parindent}{0pt}}
+% 覆盖全部常用表格本体环境（含裸写于正文中的无表题表格）
+\AtBeginEnvironment{tabular}{\lnu@tablesetup}
+\AtBeginEnvironment{tabular*}{\lnu@tablesetup}
+\AtBeginEnvironment{tabularx}{\lnu@tablesetup}
+\AtBeginEnvironment{longtable}{\lnu@tablesetup\setlength{\parindent}{0pt}}
+\AtBeginEnvironment{longtable*}{\lnu@tablesetup\setlength{\parindent}{0pt}}
+\@ifpackageloaded{tabulary}{\AtBeginEnvironment{tabulary}{\lnu@tablesetup}}{}
+\@ifpackageloaded{threeparttable}{\AtBeginEnvironment{threeparttable}{\lnu@tablesetup}}{}
+\IfFileExists{xltabular.sty}{%
+  \AtBeginEnvironment{xltabular}{\lnu@tablesetup\setlength{\parindent}{0pt}}%
+}{}
+
+% ---- 脚注样式：每页从带圈数字 ① 起重编（若环境含 perpage），矢量字形零缺字，宋体小五号 (9pt) ----
+\IfFileExists{perpage.sty}{%
+  \RequirePackage{perpage}%
+  \MakePerPage{footnote}%
+}{}
+\DeclareRobustCommand{\lnu@circlednum}[1]{%
+  \texorpdfstring{%
+    \ifnum#1<11
+      {\normalfont\ding{\numexpr171+#1\relax}}%
+    \else
+      (#1)%
+    \fi
+  }{(#1)}%
+}
+\renewcommand{\thefootnote}{\lnu@circlednum{\value{footnote}}}
+\renewcommand{\@makefnmark}{\textsuperscript{\@thefnmark}}
+\renewcommand{\@makefntext}[1]{%
+  \parindent 0pt%
+  \linespread{1.2}\zihao{-5}\songti
+  \noindent\makebox[1.5em][l]{\@thefnmark}#1%
+}
+
+% ---- 论文元信息（仅包含封面实际填写项，内部校名图不暴露给学生） ----
+\newcommand{\ThesisType}[1]{\def\lnu@thesistype{#1}}
+\newcommand{\PaperTitle}[1]{\def\lnu@title{#1}}
+\newcommand{\StudentName}[1]{\def\lnu@author{#1}}
+\newcommand{\StudentID}[1]{\def\lnu@studentid{#1}}
+\newcommand{\Major}[1]{\def\lnu@major{#1}}
+\newcommand{\ResearchField}[1]{\def\lnu@researchfield{#1}}
+\newcommand{\Supervisor}[1]{\def\lnu@supervisor{#1}}
+\newcommand{\Department}[1]{\def\lnu@department{#1}}
+\newcommand{\SubmitDate}[1]{\def\lnu@submitdate{#1}}
+
+\def\lnu@thesistype{本科毕业论文}
+\def\lnu@title{}
+\def\lnu@author{}
+\def\lnu@studentid{}
+\def\lnu@major{}
+\def\lnu@researchfield{}
+\def\lnu@supervisor{}
+\def\lnu@department{}
+\def\lnu@submitdate{}
+
+% ---- 封面信息行排版宏：标签三号 (16pt) 宋体常规，内容四号 (14pt) 宋体加粗居中下划线 ----
+% 第 4 参数可选：指定内容额外数字字体（例如学号严格使用宋体加粗数字 \lnu@songnum）
+\newlength{\lnu@coverrowwidth}
+\setlength{\lnu@coverrowwidth}{12.6cm}
+\newlength{\lnu@fieldwidth}
+\newsavebox{\lnu@labelbox}
+\newsavebox{\lnu@fieldbox}
+
+\newcommand{\lnu@coveritem}[4][]{%
+  \begingroup
+  \hbadness=10000\relax
+  \songti\zihao{3}%
+  \ifdim #2>0pt\relax
+    \sbox{\lnu@labelbox}{\makebox[#2][s]{#3}：}%
+  \else
+    \sbox{\lnu@labelbox}{#3：}%
+  \fi
+  \setlength{\lnu@fieldwidth}{\lnu@coverrowwidth - \wd\lnu@labelbox - 0.25em}%
+  \sbox{\lnu@fieldbox}{\songti#1\bfseries\zihao{4}#4}%
+  \noindent\makebox[\lnu@coverrowwidth][l]{%
+    \usebox{\lnu@labelbox}%
+    \hspace{0.25em}%
+    \ifdim\wd\lnu@fieldbox>\lnu@fieldwidth
+      \parbox[t]{\lnu@fieldwidth}{%
+        \linespread{1.3}\centering\songti#1\bfseries\zihao{4}%
+        \lnu@multilineuline{#4}%
+      }%
+    \else
+      \underline{\makebox[\lnu@fieldwidth][c]{\rule[-3pt]{0pt}{14pt}\songti#1\bfseries\zihao{4}#4}}%
+    \fi
+  }\par
+  \endgroup
+}
+
+% ---- 生成封面（上2.5cm 下2.0cm 左2.5cm 右2.0cm + 左侧装订线 0.5cm，单页无页码） ----
+% 校名原图按原 Word PICF 尺寸精确还原为 9.05cm x 3.41cm
+\newcommand{\makethesiscover}{%
+  \newgeometry{
+    top=2.5cm,
+    bottom=2.0cm,
+    left=2.5cm,
+    right=2.0cm,
+    bindingoffset=0.5cm,
+    headheight=0pt,
+    headsep=0pt,
+    footskip=0pt
+  }%
+  % 封面不占用正文第一页的 PDF 跳转目标。
+  \hypersetup{pageanchor=false}%
+  \thispagestyle{empty}%
+  \begingroup
+  \centering
+  \vspace*{0.6cm}
+  % 固定内置原始 Word 提取的辽宁大学官方书法校名图片（精确原尺寸 9.05cm x 3.41cm）
+  \includegraphics[width=9.05cm]{figures/lnu-name.png}\par
+
+  \vspace{0.75cm}
+  % 论文类型：黑体 42bp（初号，原稿不加粗，PDF 实测精确 42.0pt）
+  {\heiti\fontsize{42bp}{50bp}\selectfont \lnu@thesistype\par}
+
+  \vspace{0.95cm}
+  % 论文题目：一号 (26pt) 方正楷体_GB2312（缺失时回退标准楷体），居中支持长题折行
+  \begin{minipage}[t][2.6cm][c]{0.92\textwidth}
+    \centering
+    \linespread{1.3}\lnu@titlefont\zihao{1}\lnu@title\par
+  \end{minipage}\par
+
+  \vspace{0.65cm}
+  % 学生与导师信息栏（6 项：标签三号 16pt 宋体，填写内容四号 14pt 宋体加粗；学号数字严格使用宋体加粗）
+  \begin{minipage}{\lnu@coverrowwidth}
+    \linespread{1.0}\selectfont
+    \lnu@coveritem{4.6\ccwd}{学生姓名}{\lnu@author}\vspace{0.74cm}
+    \lnu@coveritem[\lnu@songnum]{4.6\ccwd}{学号}{\lnu@studentid}\vspace{0.74cm}
+    \lnu@coveritem{4.6\ccwd}{专业}{\lnu@major}\vspace{0.74cm}
+    \lnu@coveritem{4.6\ccwd}{研究方向}{\lnu@researchfield}\vspace{0.74cm}
+    \lnu@coveritem{0pt}{导师姓名、职称}{\lnu@supervisor}\vspace{0.74cm}
+    \lnu@coveritem{4.6\ccwd}{培养单位}{\lnu@department}
+  \end{minipage}\par
+
+  \vfill
+  % 论文最终稿提交日期：小四号 (12pt) 宋体居中（数字亦严格使用宋体）
+  {\songti\lnu@songnum\zihao{-4}\lnu@submitdate\par}
+  \vspace*{0.30cm}
+  \endgroup
+  \clearpage
+  \hypersetup{pageanchor=true}%
+  \restoregeometry
+}
+
+% ---- 前置部分与正文部分切换 ----
+\newcommand{\frontmatter}{%
+  \clearpage
+  \pagenumbering{Roman}%
+  \pagestyle{front}%
+}
+\newcommand{\mainmatter}{%
+  \clearpage
+  \pagenumbering{arabic}%
+  \setcounter{page}{1}%
+  \pagestyle{main}%
+  \linespread{1.5}\songti\zihao{-4}%
+}
+
+% ---- 中文摘要与关键词（顺序：先 abstract 环境，紧跟 \keywords{...}） ----
+% 中文摘要：标题黑体三号居中，正文宋体小四 1.5 倍行距，段前段后 0，首行缩进 2 字
+% 中文关键词：置于本页最后一行，标签黑体小四加粗，内容宋体小四，关键词间精确间隔 1 个字符 (1\ccwd)
+\renewenvironment{abstract}{%
+  \clearpage
+  \pagestyle{front}%
+  {\par\vspace*{0.5\baselineskip}%
+   \centering\heiti\zihao{3}摘\quad 要\par
+   \vspace{0.5\baselineskip}}%
+  \linespread{1.5}\songti\zihao{-4}%
+  \setlength{\parindent}{2\ccwd}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par
+}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\keywords}{m}{
+  \par\vfill
+  \begingroup
+    \raggedright
+    \hangindent=6\ccwd\relax
+    \hangafter=1\relax
+    \noindent\hspace*{2\ccwd}
+    {\heiti\bfseries\zihao{-4}关键词：}
+    \xeCJKsetup{CJKecglue={\hspace{0.18em}}}
+    \songti\zihao{-4}
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl { ~ } { \hspace{1\ccwd}\allowbreak }
+    \tl_use:N \l_tmpa_tl
+    \par
+  \endgroup
+  \clearpage
+}
+\ExplSyntaxOff
+
+% ---- 英文摘要与关键词（顺序：先 enabstract 环境，紧跟 \enkeywords{...}） ----
+% 英文摘要：标题 Times New Roman 三号加粗居中，正文 Times New Roman 小四单倍行距
+% 英文关键词：置于本页最后一行，Key words: 四号加粗顶格，关键词小四常规
+\newenvironment{enabstract}{%
+  \clearpage
+  \pagestyle{front}%
+  {\par\vspace*{0.5\baselineskip}%
+   \centering\rmfamily\bfseries\zihao{3}Abstract\par
+   \vspace{0.5\baselineskip}}%
+  \linespread{1.0}\rmfamily\zihao{-4}%
+  \setlength{\parindent}{2em}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par
+}
+
+\newcommand{\enkeywords}[1]{%
+  \par\vfill
+  \begingroup
+    \raggedright
+    \noindent{\rmfamily\bfseries\zihao{4}Key words:\ }%
+    {\rmfamily\zihao{-4}#1}\par
+  \endgroup
+  \clearpage
+}
+
+% ---- 参考文献配置：严格要求 GB/T 7714-2025 顺序编码制，禁止静默降级至 2015 ----
+% 按正文首次引用顺序排列，中英文混排，英文半角标点，五号 (10.5pt)，1.5 倍行距
+\IfFileExists{gb7714-2025.bbx}{}{%
+  \PackageError{lnuthesis}{%
+    Missing required GB/T 7714-2025 style file (gb7714-2025.bbx)%
+  }{%
+    Liaoning University requires GB/T 7714-2025. Silent fallback to 2015 is disabled.%
+    Update biblatex-gb7714-2015 in TeX Live to a version providing gb7714-2025.bbx and .cbx.%
+  }%
+}
+\RequirePackage[
+  backend=biber,
+  style=gb7714-2025,
+  gbpub=false,
+  gbalign=left,
+  sorting=none,
+  doi=false,
+  isbn=false,
+  url=false,
+  eprint=false
+]{biblatex}
+
+% 严格保证参考文献为五号 (10.5pt) 宋体/Times New Roman、1.5 倍行距
+\renewcommand*{\bibfont}{\linespread{1.5}\zihao{5}\songti}
+\setlength{\bibitemsep}{2pt}
+\setlength{\bibhang}{0pt}
+
+% 覆盖 biblatex 默认 bibliography 标题，使主文件直接写标准 \printbibliography 即可
+\defbibheading{bibliography}{%
+  \lnu@flushack
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{section}{参考文献}%
+  {\par\vspace*{0.5\baselineskip}%
+   \centering\heiti\zihao{3}参考文献\par
+   \vspace{0.5\baselineskip}}%
+}
+
+\endinput

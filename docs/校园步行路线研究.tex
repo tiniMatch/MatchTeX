@@ -1,0 +1,44 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,12pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm,top=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[normalem]{ulem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup[table]{position=top,skip=7pt}
+\pagestyle{plain}
+\title{校园步行路线的日晒时间比较}
+\author{微光排印研究小组}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+本文比较从宿舍到图书馆的两条路线。我们用一组模拟数据，考察绕行能否减少日晒时间。
+\end{abstract}
+
+\section{从宿舍到图书馆}
+穿过广场最近，沿湖走却有更多树荫。假设两条路的步行速度相同，均为每分钟 80 米。
+\begin{table}[htbp]
+\centering
+\caption{两条路线的长度与遮阴比例}\label{tab:routes}
+\begin{tabular}{lrrr}
+\toprule
+路线 & 全长（米） & 遮阴比例 & 用时（分） \\
+\midrule
+广场路 & 600 & 30\% & 7.5 \\
+沿湖路 & 720 & 75\% & 9.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{日晒时间估算}
+记路线长度为 $L$，遮阴比例为 $r$，步行速度为 $v$，则日晒时间为
+\begin{equation}
+  t = \frac{L(1-r)}{v}
+  \label{eq:time}
+\end{equation}
+将表~\ref{tab:routes} 的数据代入式~\eqref{eq:time}，广场路和沿湖路的日晒时间分别为 5.25 分钟和 2.25 分钟。
+
+\section{路线选择}
+沿湖路更长，但有更多树荫，日晒时间也更短。
+\end{document}

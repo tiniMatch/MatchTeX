@@ -1,0 +1,81 @@
+[
+  {
+    "code": "blank-zh",
+    "name": "中文论文",
+    "category": "通用",
+    "description": "标题、摘要与引言，适合课程论文和短文。",
+    "compiler": "xelatex",
+    "main_file": "main.tex",
+    "badge": "中文",
+    "tags": [
+      "中文",
+      "通用"
+    ]
+  },
+  {
+    "code": "article-en",
+    "name": "英文论文",
+    "category": "通用",
+    "description": "英文标题、摘要与正文。",
+    "compiler": "xelatex",
+    "main_file": "main.tex",
+    "badge": "英文",
+    "tags": [
+      "英文",
+      "英文论文"
+    ]
+  },
+  {
+    "code": "lnu-cs-2027",
+    "name": "辽宁大学计科毕业论文",
+    "category": "院校",
+    "description": "计算机科学与技术专业本科论文，含校名封面、双语摘要与自动目录。",
+    "compiler": "xelatex",
+    "main_file": "main.tex",
+    "badge": "2027 届",
+    "tags": [
+      "辽大",
+      "计算机科学与技术",
+      "毕业论文"
+    ]
+  },
+  {
+    "code": "lnu-report",
+    "name": "辽宁大学课程/实验报告",
+    "category": "院校",
+    "description": "含课程信息、实验章节和代码样式。可按课程要求调整。",
+    "compiler": "xelatex",
+    "main_file": "main.tex",
+    "badge": "LNU",
+    "tags": [
+      "辽大",
+      "实验报告"
+    ]
+  },
+  {
+    "code": "nankai-life",
+    "name": "南开大学本科毕业论文",
+    "category": "院校",
+    "description": "生命科学学院参考版，含双语摘要、声明与目录。",
+    "compiler": "xelatex",
+    "main_file": "main.tex",
+    "badge": "南开",
+    "tags": [
+      "生科",
+      "毕业论文"
+    ]
+  },
+  {
+    "code": "xjtu-report",
+    "name": "西安交通大学课程报告",
+    "category": "院校",
+    "description": "社区版，含课程封面、摘要、目录与分节页眉。",
+    "compiler": "xelatex",
+    "main_file": "main.tex",
+    "badge": "西交",
+    "tags": [
+      "西交",
+      "课程报告"
+    ]
+  }
+]

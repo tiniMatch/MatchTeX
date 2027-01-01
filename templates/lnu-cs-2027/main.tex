@@ -1,0 +1,67 @@
+% !TEX program = xelatex
+% ============================================================================
+% 辽宁大学本科毕业论文（设计）LaTeX 模板（2027 届规范）
+% 编译引擎：XeLaTeX + Biber（严格要求 GB/T 7714-2025 顺序编码制）
+% ============================================================================
+\documentclass[zihao=-4, a4paper]{ctexart}
+
+% 正式论文的表格应有表号。在微光插表时填写表题即可自动编号。
+% 图、表、公式默认全文连续编号。若需按章编号（如图 2.1），使用下方注释中的设置。
+% \usepackage[chapternumbering=true]{lnuthesis}
+\usepackage{lnuthesis}
+
+\addbibresource{references.bib}
+
+% ============================================================================
+% 封面信息（请直接填写；研究方向填中文，限两个、每个不超过 15 字，以分号分隔）
+% ============================================================================
+\ThesisType{本科毕业论文} % 填写：论文类型
+\PaperTitle{} % 填写：论文题目
+\StudentName{} % 填写：学生姓名
+\StudentID{} % 填写：学号
+\Major{} % 填写：专业
+\ResearchField{} % 填写：研究方向
+\Supervisor{} % 填写：导师姓名、职称
+\Department{} % 填写：培养单位
+\SubmitDate{} % 填写：提交日期
+
+\begin{document}
+
+% ---- 封面 ----
+\makethesiscover
+
+% ---- 前置部分（大写罗马页码 I, II, III...） ----
+\frontmatter
+
+% ---- 中文摘要（约 300 字，限一页；关键词 3-5 个，以空格分隔，末尾无标点） ----
+\begin{abstract}
+\end{abstract}
+\keywords{}
+
+% ---- 英文摘要（Times New Roman 小四单倍行距；关键词以分号加空格分隔，末尾无标点） ----
+\begin{enabstract}
+\end{enabstract}
+\enkeywords{}
+
+% ---- 目录（自动生成） ----
+\tableofcontents
+
+% ---- 正文部分（阿拉伯页码 —1— 起） ----
+\mainmatter
+
+\section{绪论}
+
+\subsection{研究背景与意义}
+
+\subsection{研究内容与结构安排}
+
+% ---- 参考文献（GB/T 7714-2025 顺序编码制，在正文引用文献后自动生成） ----
+\printbibliography
+
+% ---- 附录（可选，如无需附录可直接删除本节） ----
+\section*{附录}
+
+% ---- 致谢（正文自动使用仿宋小四 1.5 倍行距，页底自动根据封面姓名与日期生成落款） ----
+\section*{致谢}
+
+\end{document}

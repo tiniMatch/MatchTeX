@@ -1,0 +1,38 @@
+\section{路线与结果}
+排版资料见文献~\cite{knuth1984,lamport1994}。两条路线用时的相对变化为
+\begin{equation}\label{eq:rate}
+  \Delta = \frac{\bar t_A-\bar t_B}{\bar t_A}=\frac{40.0-35.2}{40.0}=0.12 .
+\end{equation}
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{rl}
+原路线 & \rule{80mm}{2mm} 40.0 \\
+新路线 & \rule{70.4mm}{2mm} 35.2
+\end{tabular}
+\caption{平均用时（分钟）}\label{fig:routes}
+\end{figure}
+\begin{table}[htbp]
+\centering
+\caption{各次观察用时（分钟）}\label{tab:wide}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+路线 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 均值\\
+\midrule
+原路线 & 39 & 41 & 38 & 42 & 40 & 40 & 40 & 40 & 40.0\\
+新路线 & 34 & 36 & 35 & 35 & 36 & 34 & 36 & 35.6 & 35.2\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\section{跨页表测试}
+下表重复列出测试数据，仅用于核对续表表头。
+\newcounter{sample}
+\newcommand{\rowdata}{\stepcounter{sample}\arabic{sample} & A\_B & 40.0 & 35.2 \\}
+\newcommand{\tenrows}{\rowdata\rowdata\rowdata\rowdata\rowdata\rowdata\rowdata\rowdata\rowdata\rowdata}
+\begin{longtable}{rcrr}
+\caption{排版测试记录}\label{tab:long}\\
+\toprule 编号 & 分组 & 原路线 & 新路线\\\midrule\endfirsthead
+\multicolumn{4}{c}{排版测试记录（续）}\\
+\toprule 编号 & 分组 & 原路线 & 新路线\\\midrule\endhead
+\bottomrule\endfoot
+\tenrows\tenrows\tenrows\tenrows\tenrows\tenrows
+\end{longtable}

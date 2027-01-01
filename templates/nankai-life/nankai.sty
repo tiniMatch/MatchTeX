@@ -1,0 +1,92 @@
+\ProvidesPackage{nankai}
+\RequirePackage[margin=2.54cm,left=3.17cm,right=3.17cm,headheight=16bp,headsep=4.7mm,footskip=7.9mm]{geometry}
+\RequirePackage{amsmath,amssymb,graphicx,fancyhdr,booktabs,array,tabularx,caption}
+\RequirePackage[super,square,sort&compress]{natbib}
+\RequirePackage[hidelinks,unicode]{hyperref}
+\RequirePackage[normalem]{ulem}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\urlstyle{same}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\newcommand{\BodyFont}{\songti\fontsize{12bp}{21.6bp}\selectfont}
+\newcommand{\SmallFont}{\songti\fontsize{10.5bp}{13bp}\selectfont}
+\renewcommand{\baselinestretch}{1}
+\AtBeginDocument{\BodyFont}
+\fancyhf{}
+\fancyhead[C]{\SmallFont\nouppercase{\leftmark}}
+\fancyfoot[C]{\SmallFont\thepage}
+\renewcommand{\headrulewidth}{0.5bp}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\setcounter{tocdepth}{2}
+\renewcommand{\@dotsep}{2.3}
+\renewcommand{\l@section}[2]{{\songti\fontsize{15bp}{27bp}\selectfont\@dottedtocline{1}{0pt}{2.2em}{#1}{#2}}}
+\renewcommand{\l@subsection}[2]{{\songti\fontsize{14bp}{25.2bp}\selectfont\@dottedtocline{2}{2em}{3em}{#1}{#2}}}
+\newcommand{\PartTitle}[1]{\clearpage\phantomsection\markboth{#1}{}\addcontentsline{toc}{section}{#1}%
+ {\centering\heiti\fontsize{14bp}{25.2bp}\selectfont #1\par}\nobreak\smallskip}
+\renewcommand{\tableofcontents}{\clearpage\markboth{目~~录}{}\fancyfoot[C]{}%
+ {\centering\heiti\fontsize{14bp}{25.2bp}\selectfont 目~~录\par}\smallskip\@starttoc{toc}\clearpage
+ \pagenumbering{arabic}\fancyfoot[C]{\SmallFont\thepage}}
+\renewenvironment{abstract}{\clearpage\pagenumbering{Roman}\hypersetup{pageanchor=true}%
+ \PartTitle{摘~~要}\vspace{10bp}\BodyFont\ignorespaces}{\par}
+\newenvironment{eabstract}{\clearpage\phantomsection\markboth{Abstract}{}\addcontentsline{toc}{section}{Abstract}%
+ {\centering\bfseries\fontsize{14bp}{33.6bp}\selectfont Abstract\par}
+ \vspace{10bp}\BodyFont\ignorespaces}{\par}
+\newcommand{\keywords}[1]{\par\vspace{2\baselineskip}\noindent{\heiti 关键词：}#1\par}
+\newcommand{\ekeywords}[1]{\par\vspace{2\baselineskip}\noindent{\bfseries Keywords: }#1\par}
+\renewcommand{\bibsection}{\PartTitle{参考文献}}
+\renewcommand{\bibfont}{\SmallFont\raggedright}
+\setlength{\bibsep}{0pt}
+\setlength{\bibhang}{1.75em}
+\DeclareCaptionFont{school}{\SmallFont}
+\DeclareCaptionLabelSeparator{twospaces}{\hspace{0.6em}}
+\captionsetup{font=school,labelfont=normalfont,labelsep=twospaces,justification=centering,skip=6bp}
+\setlength{\heavyrulewidth}{1.5bp}
+\setlength{\lightrulewidth}{.75bp}
+\setlength{\intextsep}{7bp}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}m{#1}}
+% 物理页面坐标以 PDF 左上角为原点，单位 bp。
+\newcommand{\CoverAt}[3]{\put(#1,-#2){#3}}
+\newcommand{\TitleRows}[2]{\CoverAt{210.5}{#1}{\vtop{\hsize=270bp\parindent=0pt\fontsize{14bp}{28.8bp}\selectfont
+ \noindent\strut #2\par\ifnum\prevgraf>2\PackageError{nankai}{Title too long}{Use two lines or less}\fi}}}
+\newcommand{\InfoRow}[3]{\CoverAt{182.65}{#1}{\makebox[75bp][s]{#2}}%
+ \CoverAt{262.2}{#1}{\makebox[156bp][c]{\sbox0{#3}\ifdim\wd0>155bp\resizebox{155bp}{!}{#3}\else\usebox0\fi}}}
+\newcommand{\MakeCover}{\hypersetup{pageanchor=false}\pagestyle{empty}
+ \AddToHookNext{shipout/foreground}{\setlength{\unitlength}{1bp}\begin{picture}(0,0)
+ \songti\CoverAt{0}{188}{\makebox[\paperwidth][c]{\fontsize{56bp}{67bp}\selectfont\bfseries 南\hspace{14bp}开\hspace{14bp}大\hspace{14bp}学}}
+ \CoverAt{0}{244}{\makebox[\paperwidth][c]{\fontsize{22bp}{26bp}\selectfont 本科生毕业论文（设计）}}
+ \fontsize{16bp}{21bp}\selectfont
+ \CoverAt{123.85}{318}{中文题目：}\CoverAt{123.85}{396.7}{外文题目：}
+ \multiput(205.3,-327.1)(0,-28.8){2}{\rule{280.6bp}{0.5bp}}
+ \multiput(205.3,-405.8)(0,-28.8){2}{\rule{280.6bp}{0.5bp}}
+ \TitleRows{318}{\PaperTitle}
+ \TitleRows{396.7}{\EnglishTitle}
+ \fontsize{15bp}{21bp}\selectfont
+ \multiput(262.2,-525.9)(0,-28.85){8}{\rule{156bp}{0.5bp}}
+ \InfoRow{520.5}{学\hfill 号：}{\StudentID}
+ \InfoRow{549.3}{姓\hfill 名：}{\StudentName}
+ \InfoRow{578.1}{年\hfill 级：}{\Grade}
+ \InfoRow{606.9}{专\hfill 业：}{\Major}
+ \InfoRow{635.7}{系\hfill 别：}{\Department}
+ \InfoRow{664.5}{学\hfill 院：}{生命科学学院}
+ \InfoRow{693.3}{指导教师：}{\Supervisor}
+ \InfoRow{722.1}{完成日期：}{\CompletionDate}
+ \end{picture}}\null\clearpage}
+\newcommand{\Declaration}{\thispagestyle{empty}
+ {\centering\heiti\fontsize{16bp}{28.8bp}\selectfont 关于南开大学本科生毕业论文（设计）的声明\par}
+ \bigskip
+ 本人郑重声明：所呈交的学位论文，是本人在指导教师指导下进行研究工作所取得的成果。除文中已经注明引用的内容外，本学位论文的研究成果不包含任何他人创作的、已公开发表或没有公开发表的作品内容。对本论文所涉及的研究工作做出贡献的其他个人和集体，均已在文中以明确方式标明。本学位论文原创性声明的法律责任由本人承担。\par
+ \vspace{2\baselineskip}
+ \hfill 学位论文作者签名：\hspace*{10.6em}\par\vspace{\baselineskip}
+ \hfill 年\quad 月\quad 日\par\vspace{2\baselineskip}
+ 本人声明：该学位论文是本人指导学生完成的研究成果，已经审阅过论文的全部内容，并能够保证题目、关键词、摘要部分中英文内容的一致性和准确性。\par
+ \vspace{2\baselineskip}
+ \hfill 学位论文指导教师签名：\hspace*{10.6em}\par\vspace{\baselineskip}
+ \hfill 年\quad 月\quad 日\par\clearpage}
+
+\newcommand{\BackTitle}[1]{\markboth{#1}{}#1}
+\newcommand{\BackPage}{\clearpage\phantomsection
+ \ctexset{section={titleformat=\BackTitle,format=\centering\heiti\fontsize{14bp}{25.2bp}\selectfont,beforeskip=0pt,afterskip=6bp}}}

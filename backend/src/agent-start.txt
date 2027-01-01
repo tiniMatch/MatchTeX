@@ -1,0 +1,5 @@
+请用本机 curl 连接微光排印，仅访问 {site}（Windows 用 curl.exe）。不要展示凭据、代替用户授权或把配置放进论文目录。
+请求头文件 F 位于用户私有配置目录（XDG_CONFIG_HOME 或 ~/.config，Windows 用 LOCALAPPDATA）下的 matchtex/{key}.auth。{target}
+{client}
+已有文件先执行 curl -fsS -H "@$F" "{site}/api/agent{query}"，成功即复用，按返回说明继续，无需再次授权。不要输出文件内容。
+没有可用文件或返回 401 时，首次连接用 curl -fsS --create-dirs -X POST "{site}/api/agent/link{query}" -o "$F" 保存到上述目标文件（Unix 先 umask 077）。紧接着用 curl -fsS -H "@$F" "{site}/api/agent" 读取说明。立即展示连接码，等用户在网页确认后自动继续。

@@ -1,0 +1,29 @@
+# MatchTeX 本地版。路径相对于 backend/。修改端口时同步修改 base_url。
+[server]
+host = "127.0.0.1"
+port = 8090
+base_url = "http://127.0.0.1:8090"
+# 前端构建产物目录（绝对路径或相对于工作目录）
+static_dir = "../frontend/dist"
+# 内置模板库目录
+templates_dir = "../templates"
+# 数据存储根目录（Windows 强烈建议使用纯 ASCII 短路径，如 C:/texdata）
+data_dir = "../data"
+
+[compiler]
+# 全局并发编译数
+max_concurrency = 1
+# 单次编译超时时间（秒）
+timeout_secs = 90
+# Windows Win32 Job Object 内存硬上限（MB）
+max_memory_mb = 1200
+# 单项目磁盘配额（MB）
+max_project_mb = 200
+# 单文件上传大小上限（MB）
+max_upload_mb = 20
+# 每项目保留最近成功构建产物数量
+keep_artifacts = 3
+# 受限 texmf.cnf 所在目录（为空则自动使用 config/ 目录）
+restricted_texmf_dir = "./config"
+# TeX 可执行文件所在目录（已加入系统 PATH 时留空即可，Windows 例如 C:/texlive/2025/bin/windows）
+tex_bin_dir = ""

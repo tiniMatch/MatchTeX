@@ -1,0 +1,666 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 清晰键盘焦点环 */
+:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+/* ---- 统一按钮体系（7档唯一语义） ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    background-color var(--dur-instant) var(--ease-out),
+    border-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    opacity var(--dur-instant) var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 12.5px;
+}
+
+.btn-icon {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 5px;
+}
+
+.btn-primary {
+  background: var(--brand-fill);
+  color: var(--on-brand);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-fill-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-pressed);
+}
+
+.btn-tinted {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.btn-tinted:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-control);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-compact {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+    border-color: transparent;
+    color: var(--text-secondary);
+  }
+  .btn-compact > span { display: none; }
+}
+
+.btn-danger {
+  background: var(--danger-fill);
+  color: #FFFFFF;
+}
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+.btn-danger-soft:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+/* ---- 统一输入框（两态分明） ---- */
+.field-input,
+.field-textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.field-input::placeholder,
+.field-textarea::placeholder {
+  color: var(--text-on-subtle);
+}
+
+.field-input:focus,
+.field-textarea:focus {
+  outline: none;
+  background: var(--bg-surface);
+  border-color: var(--brand-text);
+  box-shadow: 0 0 0 1px var(--brand-text);
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+/* ---- 模态弹窗与抽屉统一动效（§3 #7 #8，遮罩与面板严格同频，禁用透明遮罩点击高亮） ---- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg-scrim);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.modal-panel {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+}
+
+/* A nested editor keeps the parent draft visible. The focus directive
+   marks it inert, and the child supplies its own scrim. */
+.modal-backdrop > .modal-backdrop { background: color-mix(in srgb, var(--bg-scrim) 72%, transparent); }
+
+.modal-panel:focus, .drawer-panel:focus { outline: none; }
+.modal-panel.modal-lg {
+  width: min(740px, calc(100vw - 32px));
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modal-body {
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.bs-menu {
+  position: fixed;
+  z-index: 220;
+  max-height: min(360px, calc(100dvh - 20px));
+  max-width: calc(100vw - 20px);
+  overscroll-behavior:contain;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+  color: var(--text-primary);
+}
+
+.bs-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out);
+}
+
+.bs-option.highlighted:not(.active) {
+  background: var(--bg-subtle);
+}
+
+.bs-option:hover {
+  background: var(--bg-subtle);
+}
+
+.bs-option:active {
+  background: var(--bg-pressed);
+}
+
+.bs-option.active {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+.bs-check {
+  flex-shrink: 0;
+}
+
+/* §3 #6 下拉菜单锚定源方位展开与退场 */
+.bs-pop-enter-active {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.bs-pop-leave-active {
+  transition:
+    opacity 140ms var(--ease-in),
+    transform 140ms var(--ease-in);
+  pointer-events: none;
+}
+.bs-pop-enter-from,
+.bs-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.94) translate3d(0, -5px, 0);
+}
+.bs-pop-enter-from[data-place="top"],
+.bs-pop-leave-to[data-place="top"] {
+  opacity: 0;
+  transform: scale(0.94) translate3d(0, 5px, 0);
+}
+
+/* 居中弹窗：进 220ms --ease-out / 出 180ms --ease-in，遮罩同频 */
+.fade-enter-active {
+  transition: opacity var(--dur-normal) var(--ease-out);
+}
+.fade-leave-active {
+  transition: opacity var(--dur-fast) var(--ease-in);
+  pointer-events: none;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active .modal-panel {
+  transition:
+    transform var(--dur-normal) var(--ease-out),
+    opacity var(--dur-normal) var(--ease-out);
+}
+.fade-leave-active .modal-panel {
+  transition:
+    transform var(--dur-fast) var(--ease-in),
+    opacity var(--dur-fast) var(--ease-in);
+}
+/* MathLive positions its IME sink in viewport coordinates. A transformed ancestor breaks that. */
+.fade-enter-from .modal-panel:not(.equation) {
+  opacity: 0;
+  transform: scale(0.94) translateY(6px);
+}
+.fade-leave-to .modal-panel:not(.equation) {
+  opacity: 0;
+  transform: scale(0.96) translateY(2px);
+}
+
+/* 右侧抽屉（§3 #8）：面板 100% 滑入滑出，遮罩同频淡入淡出 */
+.drawer-enter-active {
+  transition: opacity var(--dur-page) var(--ease-out);
+}
+.drawer-leave-active {
+  transition: opacity var(--dur-normal) var(--ease-in);
+  pointer-events: none;
+}
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+}
+.drawer-enter-active .drawer-panel {
+  transition: transform var(--dur-page) var(--ease-out);
+}
+.drawer-leave-active .drawer-panel {
+  transition: transform var(--dur-normal) var(--ease-in);
+}
+.drawer-enter-from .drawer-panel,
+.drawer-leave-to .drawer-panel {
+  transform: translate3d(100%, 0, 0);
+}
+
+/* ---- 零测量顺滑折叠区（§3 #9 / §7） ---- */
+.collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-fast) var(--ease-in-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.collapsible[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dur-normal) var(--ease-out),
+    opacity var(--dur-normal) var(--ease-out);
+}
+.collapsible > .collapsible-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ---- 统一滑动指示器底座（§3 #4） ---- */
+.sliding-track {
+  position: relative;
+}
+
+.sliding-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width, height;
+}
+.sliding-pill.ready {
+  transition:
+    transform var(--dur-normal) var(--ease-in-out),
+    width var(--dur-normal) var(--ease-in-out),
+    height var(--dur-normal) var(--ease-in-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.sliding-underline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--brand-text);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+.sliding-underline.ready {
+  transition:
+    transform var(--dur-normal) var(--ease-in-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ---- 复选 / 单选轻弹性打勾（§3 #3） ---- */
+.check-pop-enter-active {
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    opacity var(--dur-instant) var(--ease-out);
+}
+.check-pop-leave-active {
+  transition:
+    transform 130ms var(--ease-in),
+    opacity 130ms var(--ease-in);
+}
+.check-pop-enter-from {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.check-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+/* ---- 输入框动态尾键（§3 #5，0px 布局跳动） ---- */
+.tail-pop-enter-active {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+.tail-pop-leave-active {
+  transition:
+    transform 130ms var(--ease-in),
+    opacity 130ms var(--ease-in);
+}
+.tail-pop-enter-from,
+.tail-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.82);
+}
+
+/* ---- Tab 面板内容轻过渡（同级直切微淡，零眩晕） ---- */
+.tab-content-enter-active {
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.tab-content-leave-active {
+  transition: opacity 100ms var(--ease-in);
+}
+.tab-content-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.tab-content-leave-to {
+  opacity: 0;
+}
+
+/* ---- 列表单项增删补位（§3 #10） ---- */
+.list-row-move {
+  transition: transform var(--dur-normal) var(--ease-in-out);
+}
+.list-row-enter-active {
+  transition:
+    opacity var(--dur-normal) var(--ease-out),
+    transform var(--dur-normal) var(--ease-out);
+}
+.list-row-leave-active {
+  transition:
+    opacity var(--dur-fast) var(--ease-in),
+    transform var(--dur-fast) var(--ease-in);
+}
+.list-row-enter-from {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.list-row-leave-to {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+/* ---- 柔和骨架屏扫光（§5 #4） ---- */
+@keyframes shimmer-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--shimmer-sheen) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.6s linear infinite;
+}
+
+/* ---- 微标签（克制、单行最多 2 枚） ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.badge-brand {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+.badge-success {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.badge-warning {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+/* ---- 滚动条克制样式 ---- */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+@keyframes match-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); opacity: 0.88; }
+  40% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+  70% { transform: scale(0.97) rotate(-1deg); opacity: 0.94; }
+}
+
+.flame-compiling {
+  transform-origin: center bottom;
+  animation: match-flicker 0.85s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .flame-compiling,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--on-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.check-row:active .check-box {
+  transform: scale(0.92);
+}
+
+.check-box.checked {
+  background: var(--brand-fill);
+  border-color: var(--brand-fill);
+}
