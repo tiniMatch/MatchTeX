@@ -33,6 +33,66 @@ use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
 
+// Only release bundles carry Resources/MatchTeX.toml. Do not depend on the
+// caller's working directory, a system TeX install, or a writable app bundle.
+fn packaged_config() -> anyhow::Result<Option<AppConfig>> {
+    use anyhow::{Context, ensure};
+    let exe = std::env::current_exe()?;
+    let parent = exe.parent().context("找不到微光应用目录")?;
+    let root = if cfg!(target_os = "macos") && parent.ends_with("MacOS") {
+        parent.parent().unwrap().join("Resources")
+    } else {
+        parent.join("Resources")
+    };
+    let file = root.join("MatchTeX.toml");
+    if !file.is_file() {
+        return Ok(None);
+    }
+    let mut cfg: AppConfig = toml::from_str(&std::fs::read_to_string(file)?)?;
+    // Public binary builds never accept a network binding from a bundle.
+    cfg.server.host = "127.0.0.1".into();
+    cfg.server.port = 8090;
+    cfg.server.base_url = "http://127.0.0.1:8090".into();
+    let (home, suffix, arch) = if cfg!(windows) {
+        ("LOCALAPPDATA", "MatchTeX", "windows")
+    } else {
+        ("HOME", "Library/Application Support/MatchTeX", "universal-darwin")
+    };
+    let data = PathBuf::from(std::env::var_os(home).context("找不到个人数据目录")?).join(suffix);
+    ensure!(data.is_absolute(), "个人数据目录必须为绝对路径");
+    let bin = root.join("tex/bin").join(arch);
+    cfg.server.data_dir = data.to_string_lossy().into_owned();
+    cfg.server.static_dir = root.join("web").to_string_lossy().into_owned();
+    cfg.server.templates_dir = root.join("templates").to_string_lossy().into_owned();
+    cfg.compiler.restricted_texmf_dir = root.join("config").to_string_lossy().into_owned();
+    cfg.compiler.tex_bin_dir = bin.to_string_lossy().into_owned();
+    for path in [root.join("web/index.html"), root.join("templates/manifest.json"),
+                 root.join("config/texmf.cnf"), cfg.tex_executable("latexmk"), cfg.tex_executable("xelatex")] {
+        ensure!(path.is_file(), "文件不完整，请完整解压后启动。缺少 {}", path.display());
+    }
+    Ok(Some(cfg))
+}
+
+fn open_desktop(url: &str) {
+    if std::env::args_os().any(|a| a == "--no-browser") {
+        return;
+    }
+    let mut open = if cfg!(windows) {
+        let system = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_default());
+        let mut cmd = std::process::Command::new(system.join("System32/rundll32.exe"));
+        cmd.arg("url.dll,FileProtocolHandler");
+        cmd
+    } else {
+        std::process::Command::new("/usr/bin/open")
+    };
+    println!("微光排印 MatchTeX   {url}");
+    if open.arg(url).spawn().is_err() {
+        eprintln!("请在浏览器中打开 {url}");
+    }
+    #[cfg(windows)]
+    println!("请保持此窗口打开。结束写作请按 Ctrl+C。");
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
@@ -42,7 +102,12 @@ async fn main() -> anyhow::Result<()> {
         )
         .init();
 
-    let cfg = Arc::new(AppConfig::load()?);
+    let packaged = packaged_config()?;
+    let desktop = packaged.is_some();
+    let cfg = Arc::new(match packaged {
+        Some(config) => config,
+        None => AppConfig::load()?,
+    });
     let addr: SocketAddr = format!("{}:{}", cfg.server.host, cfg.server.port).parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     cfg.ensure_dirs()?;
@@ -87,6 +152,9 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("MatchTeX (微光排印) listening on http://{addr}");
     tracing::info!("Data directory: {}", cfg.data_path().display());
 
+    if desktop {
+        open_desktop(&cfg.server.base_url);
+    }
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
