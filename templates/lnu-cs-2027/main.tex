@@ -3,6 +3,19 @@
 % 辽宁大学本科毕业论文（设计）LaTeX 模板（2027 届规范）
 % 编译引擎：XeLaTeX + Biber（严格要求 GB/T 7714-2025 顺序编码制）
 % ============================================================================
+% Windows 的中文补充字体可能未安装。字库齐全时保留系统字体。
+\ExplSyntaxOn
+\sys_if_platform_windows:T {
+  \clist_map_inline:nn { simsun.ttc, simhei.ttf, simkai.ttf, simfang.ttf } {
+    \file_if_exist:nF { \c_dollar_str WINDIR/Fonts/#1 } {
+      \file_if_exist:nTF { ctex-fontset-yinshui.def }
+        { \PassOptionsToClass{fontset=yinshui}{ctexart} }
+        { \PassOptionsToClass{fontset=fandol}{ctexart} }
+      \clist_map_break:
+    }
+  }
+}
+\ExplSyntaxOff
 \documentclass[zihao=-4, a4paper]{ctexart}
 
 % 正式论文的表格应有表号。在微光插表时填写表题即可自动编号。
