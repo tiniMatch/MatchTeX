@@ -1,9 +1,11 @@
 % !TeX program = xelatex
 % 社区模板改编自 https://github.com/lnscq/XJTU-Course-Report-LaTeX-Template
 % 许可见 LICENSE.txt。请按课程实际要求使用校标和版式。
+%TC:ignore
 \IfFileExists{ctex-fontset-yinshui.def}%
   {\PassOptionsToClass{fontset=yinshui}{ctexart}}%
   {\PassOptionsToClass{fontset=fandol}{ctexart}}
+%TC:endignore
 \documentclass[12pt,a4paper]{ctexart}
 \ifdefined\xeCJKsetup
   \xeCJKsetup{CJKmath=true}
